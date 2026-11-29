@@ -43,6 +43,43 @@ def test_agravo_diferente_e_descartado_e_contado():
     assert descartes["agravo_diferente"] == 1
 
 
+@pytest.mark.parametrize("valor", ["A92.0", "A920", "a92.0"])
+def test_codigo_do_agravo_ignora_ponto_e_caixa(valor):
+    df = bruto(("280030", valor, "202501"))
+
+    tabela, _, descartes = normalizar_sinan(df, agravo_codigo="A92.0")
+
+    assert len(tabela) == 1
+    assert descartes["agravo_diferente"] == 0
+
+
+def test_codigo_do_catalogo_pode_ser_o_inicio_do_cid_do_sinan():
+    df = bruto(
+        ("280030", "A509", "202501"),
+        ("280030", "A50.", "202501"),
+        ("280030", "A539", "202501"),
+    )
+
+    tabela, _, descartes = normalizar_sinan(df, agravo_codigo="A50")
+
+    assert len(tabela) == 2
+    assert descartes["agravo_diferente"] == 1
+
+
+def test_chikungunya_nao_se_confunde_com_zika():
+    df = bruto(("280030", "A920", "202501"), ("280030", "A928", "202501"))
+
+    tabela, _, descartes = normalizar_sinan(df, agravo_codigo="A92.0")
+
+    assert len(tabela) == 1
+    assert descartes["agravo_diferente"] == 1
+
+
+def test_codigo_de_agravo_vazio_levanta_erro():
+    with pytest.raises(ValueError, match="código do agravo"):
+        normalizar_sinan(bruto(("280030", "A90", "202501")), agravo_codigo=" ")
+
+
 def test_campos_nulos_sao_descartados_e_contados():
     tabela, _, descartes = normalizar(
         bruto(("280030", "A90", None), (None, "A90", "202501"))
