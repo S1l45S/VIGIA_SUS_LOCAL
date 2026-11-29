@@ -222,3 +222,8 @@ semanas mais recentes costumam ter notificações ainda incompletas.
 
 A conta de conferência é: linhas lidas, menos os descartes da fonte, menos os descartes da
 agregação, igual às notificações contadas.
+
+O mesmo comando gera os CSV de zika, chikungunya, leishmaniose (visceral) e sífilis congênita,
+um arquivo por agravo, com os argumentos listados no README. O SINAN grava o CID de forma
+irregular (a chikungunya aparece como `A92.0` e como `A920` no mesmo arquivo), por isso o filtro
+do agravo ignora pontos e aceita o início do CID.

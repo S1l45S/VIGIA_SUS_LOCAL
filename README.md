@@ -314,6 +314,19 @@ docker compose run --rm ingestao python manage.py importar_dados \
 - Testes da ingestão na imagem própria:
   `docker compose run --rm ingestao pytest --ds=config.settings -q ingestao/tests`
 
+Agravos disponíveis (o mesmo comando `baixar_sinan`, trocando os argumentos):
+
+| Agravo | `--doenca` (PySUS) | `--agravo-codigo` | CSV gerado |
+|---|---|---|---|
+| Dengue | `DENG` | `A90` | `data/datasus/dengue_aracaju.csv` |
+| Zika | `ZIKA` | `A92.8` | `data/datasus/zika_aracaju.csv` |
+| Chikungunya | `CHIK` | `A92.0` | `data/datasus/chikungunya_aracaju.csv` |
+| Leishmaniose (visceral) | `LEIV` | `B55` | `data/datasus/leishmaniose_aracaju.csv` |
+| Sífilis congênita | `SIFC` | `A50` | `data/datasus/sifilis_congenita_aracaju.csv` |
+
+O código do agravo é o início do CID gravado no SINAN, sem pontos: `A92.0` aceita `A920` e
+`A92.0`, e `A50` aceita `A509` e `A50.`. Rode `popular_catalogos` antes para cadastrar os agravos.
+
 ---
 
 ## 🚀 CI/CD com GitHub Actions
