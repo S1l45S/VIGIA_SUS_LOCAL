@@ -227,3 +227,7 @@ O mesmo comando gera os CSV de zika, chikungunya, leishmaniose (visceral) e síf
 um arquivo por agravo, com os argumentos listados no README. O SINAN grava o CID de forma
 irregular (a chikungunya aparece como `A92.0` e como `A920` no mesmo arquivo), por isso o filtro
 do agravo ignora pontos e aceita o início do CID.
+
+A sífilis congênita é entregue em dois arquivos, de 2019 a 2022 e de 2024 a 2025. O PySUS não
+encontra o arquivo de 2023, e preencher o período com zeros distorceria a detecção. A detecção
+ignora as semanas cujo histórico atravessa a lacuna.

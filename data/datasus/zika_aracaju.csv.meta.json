@@ -1,0 +1,74 @@
+{
+  "agravo": {
+    "codigo": "A92.8",
+    "nome": "Zika"
+  },
+  "arquivos_brutos": [
+    {
+      "ano": 2019,
+      "arquivo": "ZIKABR19.parquet",
+      "sha256": "1424bfed0e3a93ca8398a4e879b8df07f2a0a9f12e5daca13a8c38c7cab23ac2"
+    },
+    {
+      "ano": 2020,
+      "arquivo": "ZIKABR20.parquet",
+      "sha256": "21f67f3a11aae510f66468d89253d797b1a6770d70a09f869ff0116204671a25"
+    },
+    {
+      "ano": 2021,
+      "arquivo": "ZIKABR21.parquet",
+      "sha256": "e57836b8321c757c3bed031f69e6482db58b6a19c479b0f347b8f242b4183c27"
+    },
+    {
+      "ano": 2022,
+      "arquivo": "ZIKABR22.parquet",
+      "sha256": "53c68b5168c1c56be090c55fe3e84cc03872c49e35f75c1576f553c76caebf9b"
+    },
+    {
+      "ano": 2023,
+      "arquivo": "ZIKABR23.parquet",
+      "sha256": "ba006c792735b5a70cea16635c1dd1ce41ecef5913eb9e844e7e44f293a73d72"
+    },
+    {
+      "ano": 2024,
+      "arquivo": "ZIKABR24.parquet",
+      "sha256": "3e787b6a54fcc2e92d0a651b59c18c62bcf024a4884cd69f3ce0619a3925a24a"
+    },
+    {
+      "ano": 2025,
+      "arquivo": "ZIKABR25.parquet",
+      "sha256": "39a8d2657a01601c35eaa5457725e2e2390cc923b8ee8dfe5c010ab55ca028fa"
+    },
+    {
+      "ano": 2026,
+      "arquivo": "ZIKABR26.parquet",
+      "sha256": "5d594b6f9efbf0b85e9ac314c50c025e95fd1629464058ffa9a4ee1e7bff154c"
+    }
+  ],
+  "calendario_do_csv": "ano e semana_epidemiologica do CSV seguem a semana ISO da segunda-feira seguinte ao domingo de início da SE",
+  "csv_sha256": "e0fc5acb1cec562cee6353af3a7adaee988b945bc45873cd9fbe4289e8629d76",
+  "descartes": {
+    "agregacao": {
+      "municipio_fora_do_recorte": 206275,
+      "semana_fora_do_periodo": 0
+    },
+    "fonte": {
+      "agravo_diferente": 19779,
+      "campo_nulo": 0,
+      "municipio_invalido": 0,
+      "semana_formato_invalido": 0,
+      "semana_inexistente": 0
+    }
+  },
+  "extraido_em": "2026-11-29T20:29:45.567770+00:00",
+  "fonte": "SINAN/DATASUS",
+  "linhas_lidas": 226780,
+  "municipios": 1,
+  "notificacoes_contadas": 726,
+  "periodo": {
+    "fim": "202642",
+    "inicio": "201901"
+  },
+  "semanas_cortadas": 4,
+  "tipo_semana": "SEM_NOT (semana de notificação)"
+}

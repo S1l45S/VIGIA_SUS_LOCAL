@@ -1,0 +1,69 @@
+{
+  "agravo": {
+    "codigo": "B55",
+    "nome": "Leishmaniose"
+  },
+  "arquivos_brutos": [
+    {
+      "ano": 2019,
+      "arquivo": "LEIVBR19.parquet",
+      "sha256": "c3ba8fc7a58ca3eebf43ce10902788febe40b2a0be813f9f1809328a2367594d"
+    },
+    {
+      "ano": 2020,
+      "arquivo": "LEIVBR20.parquet",
+      "sha256": "a3b59e1a80da38e60a8b59701d3d69164b59fb29a4a815bcd55d9669b46f1348"
+    },
+    {
+      "ano": 2021,
+      "arquivo": "LEIVBR21.parquet",
+      "sha256": "f08acc60b352801c3397bfe68a109f16ad68a83bf646937275fc4788dbe01b8e"
+    },
+    {
+      "ano": 2022,
+      "arquivo": "LEIVBR22.parquet",
+      "sha256": "1393ee728fe45b256dd90f671b68081c65a8a9a21e930b0683183ab624159592"
+    },
+    {
+      "ano": 2023,
+      "arquivo": "LEIVBR23.parquet",
+      "sha256": "ed3e4e6527be36bd8084d5a31558e01575e5ea03f5de76896a97a3576b13d4b8"
+    },
+    {
+      "ano": 2024,
+      "arquivo": "LEIVBR24.parquet",
+      "sha256": "0be0f114832882d7e2ecff83e0fc9f45dc0a73db406aced34be4d06211486b8a"
+    },
+    {
+      "ano": 2025,
+      "arquivo": "LEIVBR25.parquet",
+      "sha256": "e8b23c1cbf40b737dc60409d5ded07566fb4fce004e4ab7096341f6143b9aa31"
+    }
+  ],
+  "calendario_do_csv": "ano e semana_epidemiologica do CSV seguem a semana ISO da segunda-feira seguinte ao domingo de início da SE",
+  "csv_sha256": "28227c5bf75f7df3373603e1897899dfd21b628e32379fa9295bdd4bf659365a",
+  "descartes": {
+    "agregacao": {
+      "municipio_fora_do_recorte": 55011,
+      "semana_fora_do_periodo": 3
+    },
+    "fonte": {
+      "agravo_diferente": 0,
+      "campo_nulo": 0,
+      "municipio_invalido": 0,
+      "semana_formato_invalido": 9,
+      "semana_inexistente": 0
+    }
+  },
+  "extraido_em": "2026-11-29T20:37:30.196635+00:00",
+  "fonte": "SINAN/DATASUS",
+  "linhas_lidas": 56293,
+  "municipios": 1,
+  "notificacoes_contadas": 1270,
+  "periodo": {
+    "fim": "202549",
+    "inicio": "201901"
+  },
+  "semanas_cortadas": 4,
+  "tipo_semana": "SEM_NOT (semana de notificação)"
+}

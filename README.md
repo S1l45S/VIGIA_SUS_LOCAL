@@ -322,7 +322,13 @@ Agravos disponíveis (o mesmo comando `baixar_sinan`, trocando os argumentos):
 | Zika | `ZIKA` | `A92.8` | `data/datasus/zika_aracaju.csv` |
 | Chikungunya | `CHIK` | `A92.0` | `data/datasus/chikungunya_aracaju.csv` |
 | Leishmaniose (visceral) | `LEIV` | `B55` | `data/datasus/leishmaniose_aracaju.csv` |
-| Sífilis congênita | `SIFC` | `A50` | `data/datasus/sifilis_congenita_aracaju.csv` |
+| Sífilis congênita | `SIFC` | `A50` | dois arquivos, sem 2023: `data/datasus/sifilis_congenita_aracaju_2019-2022.csv` e `data/datasus/sifilis_congenita_aracaju_2024-2025.csv` |
+
+A sífilis congênita é gerada em dois blocos (`--ano-inicial 2019 --ano-final 2022 --inicio 201901
+--fim 202252` e `--ano-inicial 2024 --ano-final 2025 --inicio 202401`), porque o PySUS não encontra o
+arquivo de 2023. O gerador completa com zero as semanas sem registro, então um único período
+contínuo esconderia a lacuna. O detector ignora as semanas cujo histórico atravessa o buraco.
+Se o arquivo de 2023 aparecer, gere um CSV único.
 
 O código do agravo é o início do CID gravado no SINAN, sem pontos: `A92.0` aceita `A920` e
 `A92.0`, e `A50` aceita `A509` e `A50.`. Rode `popular_catalogos` antes para cadastrar os agravos.
