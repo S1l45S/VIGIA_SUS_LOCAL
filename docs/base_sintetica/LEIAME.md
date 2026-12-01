@@ -24,16 +24,23 @@ python manage.py gerar_base_sintetica --semente 7 --semanas 120   # outra base
 Mesma semente + mesmos parâmetros = arquivos idênticos byte a byte (RNF005).
 
 ## Só Aracaju
+
+Base sintética das cinco doenças apenas para Aracaju, em `data/sinteticos/aracaju/`.
+
 ```bash
 python manage.py gerar_base_sintetica --municipios 2800308 --saida data/sinteticos/aracaju
-python manage.py backtest_sintetico --pasta data/sinteticos/aracaju
+python manage.py gerar_base_sintetica --municipios 2800308 --semente 7 --semanas 120 --saida data/sinteticos/aracaju
+python manage.py backtest_sintetico --pasta data/sinteticos/aracaju --semente 7
 ```
-As cinco séries de Aracaju saem idênticas às da base de 20 municípios (mesma semente), porque cada
-série tem o seu próprio fluxo aleatório. Use outra pasta em `--saida`: o comando também grava os
-catálogos, e os de `data/sinteticos/` seriam sobrescritos.
 
-**Cuidado ao carregar no banco.** Os dados reais do SINAN e a base sintética usam os mesmos códigos
-(A90, A92.8, A92.0, B55, A50) e o mesmo município (2800308), e a chave de gravação é agravo, município
-e semana. Importar a sintética no mesmo banco **sobrescreve** as semanas reais de 2024-W42 em diante.
-Para carregá-la, use outro banco (`MONGODB_DATABASE=vigiasus_sintetico`).
-Códigos dos agravos: CID-10 de base (A90, A92.8, A92.0, B55, A50); ajuste no catálogo se a fonte oficial usar outro.
+| Semente | Semanas | Registros | Surtos injetados |
+|---|---|---|---|
+| 42 | 100 | 500 | 1 |
+| 7 | 120 | 600 | 4 |
+
+Cada série sorteia de 0 a 2 surtos. Como são só cinco séries, a semente 7 é mais útil para medir
+detecção. Use uma pasta própria em `--saida`, pois o comando também grava os catálogos.
+
+Os dados reais de Aracaju usam os mesmos agravos e a mesma chave de gravação (agravo, município e semana).
+Carregar a sintética no mesmo banco sobrescreve as semanas reais a partir de 2024-W42. Use outro banco
+(`MONGODB_DATABASE=vigiasus_sintetico`) e uma semente por banco.
