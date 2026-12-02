@@ -1,0 +1,74 @@
+{
+  "agravo": {
+    "codigo": "A92.0",
+    "nome": "Chikungunya"
+  },
+  "arquivos_brutos": [
+    {
+      "ano": 2019,
+      "arquivo": "CHIKBR19.parquet",
+      "sha256": "031b72df59e3facd912bd6bcf2cef4eb5a8d34ec16945333b4931528a2a300e2"
+    },
+    {
+      "ano": 2020,
+      "arquivo": "CHIKBR20.parquet",
+      "sha256": "6863421a0aa071e570fac37e2bdd4a66ca929231ea1482624f6c6957000e649b"
+    },
+    {
+      "ano": 2021,
+      "arquivo": "CHIKBR21.parquet",
+      "sha256": "a0405830458b1f0c0ff5154eb4ed85250062daecf5509c618efc4d8eeee71f62"
+    },
+    {
+      "ano": 2022,
+      "arquivo": "CHIKBR22.parquet",
+      "sha256": "772142102b82a759b39191115e1a95e5bcd1910298f19c581a149afdd263586c"
+    },
+    {
+      "ano": 2023,
+      "arquivo": "CHIKBR23.parquet",
+      "sha256": "6b8b5ca1e08602fb926b8c9d3fb492f7156eebd230d0f18305eee4464213aee6"
+    },
+    {
+      "ano": 2024,
+      "arquivo": "CHIKBR24.parquet",
+      "sha256": "674285dcf42046f1504b1f9514789bd80e4cb7154a6b3b6b0d216b6358397097"
+    },
+    {
+      "ano": 2025,
+      "arquivo": "CHIKBR25.parquet",
+      "sha256": "ee22fbb3af2f95f2cad2c2e954abc372944f133a9d926bfedf5fd05141c0f004"
+    },
+    {
+      "ano": 2026,
+      "arquivo": "CHIKBR26.parquet",
+      "sha256": "29ab378430d1be55df5196f0d79f25ca3a0c85e2201b8f198b71a55dd67ad237"
+    }
+  ],
+  "calendario_do_csv": "ano e semana_epidemiologica do CSV seguem a semana ISO da segunda-feira seguinte ao domingo de início da SE",
+  "csv_sha256": "66a7b1d649715c4d1385f2a97a64c0866a7a5e136ae6f295b02e14dd989894eb",
+  "descartes": {
+    "agregacao": {
+      "municipio_fora_do_recorte": 1783839,
+      "semana_fora_do_periodo": 36
+    },
+    "fonte": {
+      "agravo_diferente": 0,
+      "campo_nulo": 0,
+      "municipio_invalido": 0,
+      "semana_formato_invalido": 0,
+      "semana_inexistente": 47
+    }
+  },
+  "extraido_em": "2026-11-29T20:32:55.577982+00:00",
+  "fonte": "SINAN/DATASUS",
+  "linhas_lidas": 1791572,
+  "municipios": 1,
+  "notificacoes_contadas": 7650,
+  "periodo": {
+    "fim": "202642",
+    "inicio": "201901"
+  },
+  "semanas_cortadas": 4,
+  "tipo_semana": "SEM_NOT (semana de notificação)"
+}

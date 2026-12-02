@@ -284,15 +284,14 @@ execução local; configure segredos próprios antes de expor a aplicação.
 
 ---
 
-## 📥 Ingestão de dados do DATASUS
+## Ingestão de dados do DATASUS
 
-A série histórica de dengue de Aracaju vem do SINAN, baixada pelo PySUS, e é gravada
-no CSV normalizado descrito em [`docs/ingestao/contrato-csv.md`](docs/ingestao/contrato-csv.md).
-O resultado fica em `data/datasus/dengue_aracaju.csv`, com o `.meta.json` ao lado
-(fonte, período, hash dos arquivos brutos e contagem de linhas lidas, contadas e descartadas).
+Série semanal de notificações do SINAN para Aracaju, baixada pelo PySUS e gravada no CSV descrito em
+[`docs/ingestao/contrato-csv.md`](docs/ingestao/contrato-csv.md). Cada CSV de `data/datasus/` vem com um
+`.meta.json` (fonte, período, hash dos arquivos brutos e linhas lidas, contadas e descartadas).
 
-O download roda em uma imagem própria, `Dockerfile.ingestao`, que usa pandas 2.3.3 porque o
-PySUS 2.11.7 exige pandas 2.x. O restante do projeto usa o pandas do `requirements.txt`.
+A imagem `Dockerfile.ingestao` usa pandas 2.3.3, exigido pelo PySUS 2.11.7. O restante do projeto usa o
+pandas do `requirements.txt`.
 
 ```bash
 export COMPOSE_FILE=compose.yaml:compose.ingestao.yaml
@@ -300,19 +299,30 @@ docker compose --profile ingestao build ingestao
 docker compose run --rm ingestao python manage.py migrate --noinput
 docker compose run --rm ingestao python manage.py popular_catalogos
 docker compose run --rm ingestao python manage.py baixar_sinan \
-  --doenca DENG --agravo-codigo A90 \
-  --ano-inicial 2019 --ano-final 2026 \
-  --inicio 201901 --uf SE --municipio 2800308 \
-  --saida data/datasus/dengue_aracaju.csv
+  --doenca DENG --agravo-codigo A90 --ano-inicial 2019 --ano-final 2026 \
+  --inicio 201901 --uf SE --municipio 2800308 --saida data/datasus/dengue_aracaju.csv
 docker compose run --rm ingestao python manage.py importar_dados \
   --arquivo data/datasus/dengue_aracaju.csv
 ```
 
-- `baixar_sinan` não grava no banco; `importar_dados` grava.
-- Sem `--fim`, as quatro últimas semanas da fonte são cortadas, por serem as mais subnotificadas.
-- Os arquivos brutos ficam em `data/brutos/`, que o git ignora.
-- Testes da ingestão na imagem própria:
-  `docker compose run --rm ingestao pytest --ds=config.settings -q ingestao/tests`
+Para os outros agravos, troque os argumentos do `baixar_sinan`:
+
+| Agravo | `--doenca` | `--agravo-codigo` | Anos | CSV em `data/datasus/` |
+|---|---|---|---|---|
+| Dengue | `DENG` | `A90` | 2019-2026 | `dengue_aracaju.csv` |
+| Zika | `ZIKA` | `A92.8` | 2019-2026 | `zika_aracaju.csv` |
+| Chikungunya | `CHIK` | `A92.0` | 2019-2026 | `chikungunya_aracaju.csv` |
+| Leishmaniose visceral | `LEIV` | `B55` | 2019-2025 | `leishmaniose_aracaju.csv` |
+| Sífilis congênita | `SIFC` | `A50` | 2019-2022 e 2024-2025 | `sifilis_congenita_aracaju_2019-2022.csv` e `sifilis_congenita_aracaju_2024-2025.csv` |
+
+- `baixar_sinan` não grava no banco. `importar_dados` grava.
+- As quatro últimas semanas da fonte são cortadas (`--cortar-ultimas`), por serem as mais subnotificadas.
+- Sífilis congênita: o PySUS não encontra o arquivo de 2023. Para não preencher o ano com zeros, ela é
+  gerada em dois blocos: `--ano-inicial 2019 --ano-final 2022 --inicio 201901 --fim 202252` e
+  `--ano-inicial 2024 --ano-final 2025 --inicio 202401`.
+- Os arquivos brutos ficam em `data/brutos/`, ignorado pelo git.
+- Testes na imagem da ingestão: `docker compose run --rm ingestao pytest --ds=config.settings -q ingestao/tests`.
+- Base sintética: [`docs/base_sintetica/LEIAME.md`](docs/base_sintetica/LEIAME.md).
 
 ---
 

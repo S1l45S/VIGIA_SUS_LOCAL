@@ -1,0 +1,44 @@
+{
+  "agravo": {
+    "codigo": "A50",
+    "nome": "Sífilis congênita"
+  },
+  "arquivos_brutos": [
+    {
+      "ano": 2024,
+      "arquivo": "SIFCBR24.parquet",
+      "sha256": "29b0a3a3b31dfadb73cb400f7914270ac01fd7e0a3ddc41fa8ba05d1c32634a0"
+    },
+    {
+      "ano": 2025,
+      "arquivo": "SIFCBR25.parquet",
+      "sha256": "e09a9d61fbf103c0c08ea2415d108fad281f25c030336384d56fd9ac9a077270"
+    }
+  ],
+  "calendario_do_csv": "ano e semana_epidemiologica do CSV seguem a semana ISO da segunda-feira seguinte ao domingo de início da SE",
+  "csv_sha256": "94cc78a42f76aea8a16c3ecd9ead2c042414c1ad686a80b386b5d8dbb5b64014",
+  "descartes": {
+    "agregacao": {
+      "municipio_fora_do_recorte": 36891,
+      "semana_fora_do_periodo": 0
+    },
+    "fonte": {
+      "agravo_diferente": 0,
+      "campo_nulo": 0,
+      "municipio_invalido": 0,
+      "semana_formato_invalido": 2,
+      "semana_inexistente": 0
+    }
+  },
+  "extraido_em": "2026-11-30T11:33:36.519424+00:00",
+  "fonte": "SINAN/DATASUS",
+  "linhas_lidas": 37261,
+  "municipios": 1,
+  "notificacoes_contadas": 368,
+  "periodo": {
+    "fim": "202529",
+    "inicio": "202401"
+  },
+  "semanas_cortadas": 4,
+  "tipo_semana": "SEM_NOT (semana de notificação)"
+}

@@ -25,6 +25,14 @@ def _texto(serie):
     return serie.astype(str).str.strip().str.replace(r"\.0$", "", regex=True)
 
 
+def _cid_sem_pontos(serie):
+    """CID em maiúsculas e sem pontos: 'A92.0' e 'A920' viram 'A920'.
+
+    Não usa _texto: aquele remove o '.0' final e transformaria 'A92.0' em 'A92'.
+    """
+    return serie.astype(str).str.strip().str.upper().str.replace(".", "", regex=False)
+
+
 def selecionar_colunas(df):
     """Mantém só as colunas permitidas, com nomes em maiúsculas."""
     mapa = {str(coluna).upper(): coluna for coluna in df.columns}
@@ -57,7 +65,12 @@ def normalizar_sinan(df, *, agravo_codigo):
     descartes["campo_nulo"] = int(nulos.sum())
     dados = dados[~nulos]
 
-    outro_agravo = _texto(dados["ID_AGRAVO"]) != agravo_codigo
+    codigo = _cid_sem_pontos(pd.Series([agravo_codigo])).iloc[0]
+    if not codigo:
+        raise ValueError("Informe o código do agravo.")
+    # O código do agravo é o início do CID gravado no SINAN, sem pontos:
+    # A92.0 aceita A920 e A92.0, e A50 aceita A509 e A50.
+    outro_agravo = ~_cid_sem_pontos(dados["ID_AGRAVO"]).str.startswith(codigo)
     descartes["agravo_diferente"] = int(outro_agravo.sum())
     dados = dados[~outro_agravo]
 

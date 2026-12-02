@@ -185,7 +185,7 @@ A solicitação de série histórica de pelo menos cinco anos para Aracaju deve 
 |---|---|
 | Layout oficial de cada arquivo DATASUS | Ainda requer inspeção de amostras reais |
 | Separador e codificação dos arquivos de origem | Podem variar; adaptador deve normalizar |
-| Calendário epidemiológico | O gerador do SINAN faz a tradução explícita para a semana ISO equivalente e a registra no `.meta.json`; confirmar com a equipe se esse é o critério definitivo |
+| Calendário epidemiológico | O gerador do SINAN usa a semana ISO equivalente (seção 3); confirmar com a equipe se é o critério definitivo |
 | Dimensões adicionais (sexo, faixa etária, classificação etc.) | Verificar nos arquivos antes de fechar a chave de negócio |
 | Política de carga parcial | Aprovar entre rejeição integral e importação parcial controlada |
 | Política de reprocessamento | Aprovar e cobrir com testes |
@@ -203,22 +203,28 @@ O contrato só deve ser marcado como estável quando:
 5. os testes obrigatórios estiverem automatizados;
 6. a documentação e os exemplos forem atualizados com dados sintéticos ou anonimizados.
 
-## 12. Ingestão do SINAN (dengue, Aracaju)
+## 12. Ingestão do SINAN
 
-O arquivo `data/datasus/dengue_aracaju.csv` é gerado pelo comando `baixar_sinan`, que
-baixa os arquivos do SINAN pelo PySUS, conta as notificações por município e semana,
-completa as semanas sem caso com zero e grava o CSV neste contrato. O comando não grava
-no banco. A carga é feita depois, por `importar_dados`.
+O comando `baixar_sinan` baixa os arquivos do SINAN pelo PySUS, conta as notificações por município e
+semana, completa com zero as semanas sem caso e grava o CSV deste contrato. Ele não grava no banco; a
+carga é feita por `importar_dados`.
 
-Ao lado de cada CSV é gravado um `.meta.json` com:
+Cada CSV vem com um `.meta.json` contendo:
 
 - fonte, agravo e período (`AAAASS`);
-- nome e hash `sha256` de cada arquivo bruto e do próprio CSV;
+- nome e `sha256` dos arquivos brutos e do CSV;
 - linhas lidas, notificações contadas e descartes por motivo;
-- data da extração e o calendário usado nas semanas.
+- data da extração e calendário das semanas.
 
-Por padrão as quatro últimas semanas da fonte são cortadas (`--cortar-ultimas`), porque as
-semanas mais recentes costumam ter notificações ainda incompletas.
+As quatro últimas semanas da fonte são cortadas (`--cortar-ultimas`), porque as mais recentes têm
+notificações incompletas.
 
-A conta de conferência é: linhas lidas, menos os descartes da fonte, menos os descartes da
-agregação, igual às notificações contadas.
+Conferência: linhas lidas, menos os descartes da fonte, menos os descartes da agregação, igual às
+notificações contadas.
+
+O SINAN grava o CID de forma irregular (a chikungunya aparece como `A92.0` e como `A920` no mesmo
+arquivo). O filtro do agravo ignora pontos e aceita o início do CID: `A50` aceita `A509`.
+
+A sífilis congênita é entregue em dois arquivos, de 2019 a 2022 e de 2024 a 2025. O PySUS não encontra o
+arquivo de 2023, e preencher o período com zeros distorceria a detecção, que ignora as semanas cujo
+histórico atravessa a lacuna.
