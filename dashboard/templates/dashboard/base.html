@@ -17,6 +17,7 @@
         <nav class="nav" aria-label="Principal">
             <a href="{% url 'dashboard:painel' %}">Tendências</a>
             <a href="{% url 'alertas:painel' %}">Alertas</a>
+            <a href="{% url 'ingestao:status_cargas' %}">Status de cargas</a>
         </nav>
         {% endif %}
         {% if user.is_authenticated %}
