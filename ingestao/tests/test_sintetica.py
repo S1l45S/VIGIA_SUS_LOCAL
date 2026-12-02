@@ -5,6 +5,10 @@ import itertools
 from datetime import date, timedelta
 
 import pytest
+from django.core.management import call_command
+from django.core.management.base import CommandError
+
+from ingestao.management.commands.gerar_base_sintetica import Command
 
 from ingestao.services.validacao import validar_registro
 from ingestao.sintetica import gerador
@@ -88,3 +92,28 @@ def test_poisson_tem_media_proxima_da_esperada():
     for lam in (0.5, 5, 80):
         amostra = [gerador._poisson(rng, lam) for _ in range(4000)]
         assert abs(sum(amostra) / len(amostra) - lam) < 0.1 * lam + 0.1
+
+
+def test_gerar_somente_aracaju_repete_as_series_de_aracaju_da_base_completa(base):
+    so_aracaju = gerador.gerar_base(municipios=(gerador.MUNICIPIOS[0],))
+
+    esperado = [r for r in base.registros if r["municipio_codigo"] == "2800308"]
+
+    assert so_aracaju.registros == esperado
+    assert len(so_aracaju.registros) == 5 * 100
+
+
+def test_comando_com_municipios_gera_base_e_catalogo_so_de_aracaju(tmp_path):
+    call_command(Command(), "--municipios", "2800308", "--saida", str(tmp_path))
+
+    linhas = (tmp_path / "base_sintetica_s42.csv").read_text(encoding="utf-8").splitlines()
+    catalogo = (tmp_path / "catalogo_municipios.csv").read_text(encoding="utf-8").splitlines()
+
+    assert len(linhas) == 1 + 5 * 100
+    assert {linha.split(",")[2] for linha in linhas[1:]} == {"2800308"}
+    assert catalogo == ["codigo_ibge,nome,uf", "2800308,Aracaju,SE"]
+
+
+def test_comando_recusa_municipio_fora_do_gerador(tmp_path):
+    with pytest.raises(CommandError, match="9999999"):
+        call_command(Command(), "--municipios", "9999999", "--saida", str(tmp_path))

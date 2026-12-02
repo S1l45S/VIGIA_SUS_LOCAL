@@ -1,0 +1,86 @@
+{
+  "gerador": "ingestao.sintetica.gerador",
+  "versao_gerador": "1.0",
+  "semente": 42,
+  "inicio_segunda": "2024-10-14",
+  "fim_segunda": "2026-09-07",
+  "semanas": 100,
+  "municipios": 1,
+  "agravos": 5,
+  "registros": 500,
+  "surtos_injetados": 1,
+  "perfis_agravos": [
+    {
+      "codigo": "A90",
+      "nome": "Dengue",
+      "nivel_aracaju": 25.0,
+      "amplitude_sazonal": 0.6,
+      "pico_dia_ano": 105,
+      "tendencia_anual": 0.0,
+      "sd_ano": 0.35,
+      "sd_municipio_ano": 0.25,
+      "sd_semana": 0.15,
+      "rho": 0.6
+    },
+    {
+      "codigo": "A92.8",
+      "nome": "Zika",
+      "nivel_aracaju": 1.5,
+      "amplitude_sazonal": 0.5,
+      "pico_dia_ano": 110,
+      "tendencia_anual": 0.0,
+      "sd_ano": 0.3,
+      "sd_municipio_ano": 0.25,
+      "sd_semana": 0.15,
+      "rho": 0.5
+    },
+    {
+      "codigo": "A92.0",
+      "nome": "Chikungunya",
+      "nivel_aracaju": 8.0,
+      "amplitude_sazonal": 0.7,
+      "pico_dia_ano": 130,
+      "tendencia_anual": 0.0,
+      "sd_ano": 0.4,
+      "sd_municipio_ano": 0.25,
+      "sd_semana": 0.15,
+      "rho": 0.6
+    },
+    {
+      "codigo": "B55",
+      "nome": "Leishmaniose",
+      "nivel_aracaju": 0.8,
+      "amplitude_sazonal": 0.15,
+      "pico_dia_ano": 200,
+      "tendencia_anual": 0.0,
+      "sd_ano": 0.2,
+      "sd_municipio_ano": 0.2,
+      "sd_semana": 0.1,
+      "rho": 0.3
+    },
+    {
+      "codigo": "A50",
+      "nome": "Sífilis congênita",
+      "nivel_aracaju": 2.5,
+      "amplitude_sazonal": 0.05,
+      "pico_dia_ano": 200,
+      "tendencia_anual": 0.06,
+      "sd_ano": 0.1,
+      "sd_municipio_ano": 0.15,
+      "sd_semana": 0.1,
+      "rho": 0.3
+    }
+  ],
+  "municipios_pesos": [
+    [
+      "2800308",
+      "Aracaju",
+      1.0
+    ]
+  ],
+  "aviso": "Dados fictícios para teste do detector; não representam a epidemiologia real.",
+  "sha256": {
+    "base_sintetica_s42.csv": "c8495d85cfc886f7dab6061a806f120706d69072024c48ea59cfe4d7c1609945",
+    "surtos_injetados_s42.csv": "6d7f36518bc692867808d2a4bb9733d5e5e8f9e1fc6368668805f864cee6d925"
+  }
+}

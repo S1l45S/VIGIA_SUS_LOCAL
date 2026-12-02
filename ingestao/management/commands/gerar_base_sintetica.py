@@ -18,6 +18,19 @@ def _iso(texto):
         raise CommandError(f"Semana ISO inválida: {texto}.") from erro
 
 
+def _resolver_municipios(codigos):
+    """Sem códigos, os 20 do gerador; com códigos, só os pedidos (na ordem dada)."""
+    if not codigos:
+        return gerador.MUNICIPIOS
+    por_codigo = {m[0]: m for m in gerador.MUNICIPIOS}
+    desconhecidos = [c for c in codigos if c not in por_codigo]
+    if desconhecidos:
+        raise CommandError(
+            f"Município fora do gerador: {', '.join(desconhecidos)}. "
+            f"Disponíveis: {', '.join(por_codigo)}.")
+    return tuple(por_codigo[c] for c in dict.fromkeys(codigos))
+
+
 class Command(BaseCommand):
     help = (
         "Gera a base sintética rotulada (dengue, zika, chikungunya, leishmaniose e sífilis "
@@ -30,12 +43,17 @@ class Command(BaseCommand):
                             help="Primeira semana ISO (AAAA-Www). Padrão: 2024-W42.")
         parser.add_argument("--semanas", type=int, default=gerador.SEMANAS_PADRAO)
         parser.add_argument("--saida", default="data/sinteticos")
+        parser.add_argument("--municipios", nargs="+", metavar="CODIGO_IBGE",
+                            help="Só estes municípios (código IBGE de 7 dígitos). "
+                                 "Padrão: os 20 do gerador. Só Aracaju: --municipios 2800308.")
 
     def handle(self, *args, **opts):
         if opts["semanas"] < gerador.HISTORICO_MINIMO + 10:
             raise CommandError("Use ao menos 22 semanas para haver histórico e surtos.")
+        municipios = _resolver_municipios(opts["municipios"])
         base = gerador.gerar_base(
-            semente=opts["semente"], inicio=_iso(opts["inicio"]), semanas=opts["semanas"])
+            semente=opts["semente"], inicio=_iso(opts["inicio"]), semanas=opts["semanas"],
+            municipios=municipios)
         textos = gerador.serializar(base)
         pasta = Path(opts["saida"])
         pasta.mkdir(parents=True, exist_ok=True)
@@ -47,7 +65,7 @@ class Command(BaseCommand):
         base.meta["sha256"] = {nome: gerador.sha256(t) for nome, t in arquivos.items()}
         arquivos[f"base_sintetica_s{s}.meta.json"] = json.dumps(
             base.meta, ensure_ascii=False, indent=2) + "\n"
-        cat = gerador.catalogos_texto()
+        cat = gerador.catalogos_texto(municipios=municipios)
         arquivos["catalogo_municipios.csv"] = cat["municipios"]
         arquivos["catalogo_agravos.csv"] = cat["agravos"]
         for nome, texto in arquivos.items():
