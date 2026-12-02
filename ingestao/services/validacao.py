@@ -1,7 +1,5 @@
 import csv
-
 from datetime import date
-
 
 COLUNAS_OBRIGATORIAS = {
     "agravo_codigo",

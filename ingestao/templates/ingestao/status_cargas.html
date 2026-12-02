@@ -1,0 +1,141 @@
+{% extends "dashboard/base.html" %}
+
+{% block titulo %}Status das cargas | VigiaSUS Local{% endblock %}
+
+{% block conteudo %}
+<section class="cabecalho-pagina">
+    <div>
+        <p class="sobretitulo">MONITORAMENTO DA INGESTÃO</p>
+        <h1>Status de cargas</h1>
+        <p class="texto-suave">Acompanhe a origem, a cobertura e o resultado das execuções de ingestão.</p>
+    </div>
+    <span class="somente-leitura">Somente leitura</span>
+</section>
+
+{% if ultima_carga %}
+<section class="resumo-cargas" aria-label="Resumo das cargas">
+    <article class="indicador-carga">
+        <span>Execuções registradas</span>
+        <strong>{{ total_cargas }}</strong>
+        <small>Histórico total</small>
+    </article>
+    <article class="indicador-carga">
+        <span>Cargas aceitas</span>
+        <strong>{{ total_aceitas }}</strong>
+        <small>Dados publicados</small>
+    </article>
+    <article class="indicador-carga">
+        <span>Cargas rejeitadas</span>
+        <strong>{{ total_rejeitadas }}</strong>
+        <small>Execuções não publicadas</small>
+    </article>
+    <article class="indicador-carga">
+        <span>Defasagem epidemiológica</span>
+        {% if defasagem_dias != None %}
+            <strong>{{ defasagem_dias }} <small>dias</small></strong>
+            <small>Desde o fim da semana {{ fim_ultima_semana|date:"d/m/Y" }}</small>
+        {% else %}
+            <strong>—</strong>
+            <small>Sem registros semanais</small>
+        {% endif %}
+    </article>
+</section>
+
+<section class="painel-carga">
+    <div class="painel-carga-cabecalho">
+        <div>
+            <h2>Última execução</h2>
+            <p class="texto-suave">{{ ultima_carga.origem }} · {{ ultima_carga.criada_em|date:"d/m/Y H:i" }}</p>
+        </div>
+        <span class="status status-{{ ultima_carga.status|lower }}">
+            {{ ultima_carga.status_label }}
+        </span>
+    </div>
+    <dl class="detalhes-carga">
+        <div><dt>Período coberto</dt><dd>
+            {% if ultima_carga.periodo_inicio and ultima_carga.periodo_fim %}
+                {{ ultima_carga.periodo_inicio|date:"d/m/Y" }} a {{ ultima_carga.periodo_fim|date:"d/m/Y" }}
+            {% else %}Não informado{% endif %}
+        </dd></div>
+        <div><dt>Registros lidos</dt><dd>{{ ultima_carga.registros_lidos }}</dd></div>
+        <div><dt>Registros válidos</dt><dd>{{ ultima_carga.registros_validos }}</dd></div>
+        <div><dt>Registros rejeitados</dt><dd>{{ ultima_carga.registros_rejeitados }}</dd></div>
+        <div><dt>Tentativas</dt><dd>Não rastreadas nesta versão</dd></div>
+    </dl>
+    {% if ultima_carga.motivo_rejeicao %}
+        <div class="motivo-carga"><strong>Motivo informado:</strong> {{ ultima_carga.motivo_rejeicao }}</div>
+    {% endif %}
+</section>
+{% else %}
+<section class="estado-vazio">
+    <h2>Nenhuma carga registrada</h2>
+    <p>Ainda não há execuções de ingestão para apresentar. Após a primeira importação, o histórico será exibido aqui.</p>
+</section>
+{% endif %}
+
+<section class="painel-carga historico-cargas">
+    <div class="painel-carga-cabecalho">
+        <div>
+            <h2>Histórico de cargas</h2>
+            <p class="texto-suave">Execuções mais recentes primeiro.</p>
+        </div>
+        <span class="somente-leitura">Consulta</span>
+    </div>
+    {% if cargas %}
+    <div class="tabela-cargas-scroll">
+        <table class="tabela-cargas">
+            <thead>
+                <tr>
+                    <th scope="col">Execução</th>
+                    <th scope="col">Origem</th>
+                    <th scope="col">Período coberto</th>
+                    <th scope="col">Lidos</th>
+                    <th scope="col">Válidos</th>
+                    <th scope="col">Rejeitados</th>
+                    <th scope="col">Tentativas</th>
+                    <th scope="col">Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for carga in cargas %}
+                <tr>
+                    <td>{{ carga.criada_em|date:"d/m/Y H:i" }}</td>
+                    <td class="origem-carga">{{ carga.origem }}</td>
+                    <td>
+                        {% if carga.periodo_inicio and carga.periodo_fim %}
+                            {{ carga.periodo_inicio|date:"d/m/Y" }} – {{ carga.periodo_fim|date:"d/m/Y" }}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ carga.registros_lidos }}</td>
+                    <td>{{ carga.registros_validos }}</td>
+                    <td>{{ carga.registros_rejeitados }}</td>
+                    <td>Não rastreadas</td>
+                    <td>
+                        <span class="status status-{{ carga.status|lower }}">{{ carga.status_label }}</span>
+                        {% if carga.motivo_rejeicao %}
+                            <details class="detalhe-motivo">
+                                <summary>Ver motivo</summary>
+                                <p>{{ carga.motivo_rejeicao }}</p>
+                            </details>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if historico_limitado %}<p class="nota-historico">Exibindo as {{ cargas|length }} execuções mais recentes. O total de execuções considera todo o histórico.</p>{% endif %}
+    {% else %}
+        <p class="texto-suave">Nenhuma execução encontrada.</p>
+    {% endif %}
+</section>
+
+<section class="nota-operacional">
+    <strong>Sobre a defasagem:</strong> calculada como os dias decorridos desde a data de encerramento da semana mais recente presente nos registros (início da semana + seis dias). Ela representa a atualidade dos dados disponíveis, não o tempo desde a última execução.
+    {% if ultima_carga_valida %}
+    <p>Última carga válida publicada: <strong>{{ ultima_carga_valida.criada_em|date:"d/m/Y H:i" }}</strong> ({{ ultima_carga_valida.origem }}). Uma execução rejeitada não substitui os dados da última carga aceita.</p>
+    {% else %}
+    <p>Ainda não existe uma carga aceita registrada.</p>
+    {% endif %}
+</section>
+{% endblock %}

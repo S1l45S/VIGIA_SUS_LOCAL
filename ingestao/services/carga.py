@@ -105,6 +105,8 @@ def importar_csv(caminho):
                 registros_lidos=len(registros) + len(rejeicoes),
                 registros_validos=len(registros),
                 registros_rejeitados=len(rejeicoes),
+                periodo_inicio=min(r["semana_inicio"] for r in registros),
+                periodo_fim=max(r["semana_inicio"] for r in registros),
             )
 
             for registro in registros:
