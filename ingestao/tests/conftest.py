@@ -4,14 +4,6 @@ from django.test import Client
 
 
 @pytest.fixture
-def banco_limpo(db):
-    """
-    Utiliza o banco de testes isolado pelo pytest-django.
-    """
-    yield
-
-
-@pytest.fixture
 def cliente_logado(db):
     """
     Cria um usuário de teste e retorna um cliente autenticado.
