@@ -11,7 +11,7 @@ Legenda: **G** = GUARDA · **B** = BUG · **D** = DECISÃO · *(fase N)* = fase 
 | Spec | Itens | Feitos | Pendentes | Aguardam decisão |
 |---|---|---|---|---|
 | Unitários e integração | 139 | 123 | 1 | 15 |
-| E2E (Playwright) | 52 | 0 | 50 | 2 |
+| E2E (Playwright) | 54 | 28 | 24 | 2 |
 
 Suíte atual: 493 passando, 73 xfail, 0 XPASS, 1 pulado (o `lento`, que só roda com `-m lento`); estável em ordem aleatória.
 
@@ -206,60 +206,62 @@ Suíte atual: 493 passando, 73 xfail, 0 XPASS, 1 pulado (o `lento`, que só roda
 
 ## E2E — infraestrutura (fase 0)
 
-- [ ] `requirements-e2e.txt` com `pytest-playwright` e `axe-playwright-python`
-- [ ] Marca `e2e` excluída do ciclo padrão (`-m 'not e2e'`)
-- [ ] `e2e/conftest.py` com `DJANGO_ALLOW_ASYNC_UNSAFE`, `live_server` e sessão por cookie
-- [ ] Fixture automática que falha em erro de JS/console, 5xx, requisição externa e diálogo
-- [ ] Page objects em `e2e/paginas/`
+- [x] `requirements-e2e.txt` com `pytest-playwright` e `axe-playwright-python`
+- [x] Marca `e2e` excluída do ciclo padrão (`-m 'not e2e'`)
+- [x] `e2e/conftest.py` com `DJANGO_ALLOW_ASYNC_UNSAFE`, `live_server` e sessão por cookie
+- [x] Fixture automática que falha em erro de JS/console, 5xx, requisição externa e diálogo
+- [x] Page objects em `e2e/paginas/`
 - [ ] Confirmar wheel do Playwright e do greenlet para Python 3.14
-- [ ] Job `e2e` na CI com trace e screenshot como artefato
+- [x] Job `e2e` na CI com trace e screenshot como artefato (em PR: só Chromium, sem `lento`)
 
 ## E2E — Autenticação e sessão
 
-- [ ] **E2E-AUT-01** [B] Gestor sem `is_staff` faz login pela tela
-- [ ] **E2E-AUT-02** [G] Usuário staff faz login a partir de `/alertas/?situacao=todos&municipio=2800308`
-- [ ] **E2E-AUT-03** [B] Login sem `next` (acesso direto a `/admin/login/`)
-- [ ] **E2E-AUT-04** [B] Sessão expira (cookie `sessionid` apagado) com o detalhe do alerta aberto; o gestor envia "Registrar situação"
-- [ ] **E2E-AUT-05** [B] Cookie `csrftoken` apagado antes do POST
-- [ ] **E2E-AUT-06** [B] Procurar como sair da aplicação
-- [ ] **E2E-AUT-07** [G] Usuário desativado no admin enquanto a sessão dele está aberta; ele recarrega o painel
-- [ ] **E2E-AUT-08** [G] Anônimo acessa cada rota da navegação e `/`
+- [x] **E2E-AUT-01** [B] Gestor sem `is_staff` faz login pela tela — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-02** [G] Usuário staff faz login a partir de `/alertas/?situacao=todos&municipio=2800308` — passa · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-03** [B] Login sem `next` (acesso direto a `/admin/login/`) — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-04** [B] Sessão expira (cookie `sessionid` apagado) com o detalhe do alerta aberto; o gestor envia "Registrar situação" — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-05** [B] Cookie `csrftoken` apagado antes do POST — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-06** [B] Procurar como sair da aplicação — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-07** [G] Usuário desativado no admin enquanto a sessão dele está aberta; ele recarrega o painel — passa · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-08** [G] Anônimo acessa cada rota da navegação e `/` — passa · `e2e/test_autenticacao.py`
 
 ## E2E — T02 — Tendências (dashboard)
 
-- [ ] **E2E-DSH-01** [G] Abrir sem parâmetros com uma base carregada
-- [ ] **E2E-DSH-02** [G] Comparar, para cada semana, a cor da barra (`datasets[0].backgroundColor[i]`) com a linha "Acima do limite"…
-- [ ] **E2E-DSH-03** [G] Bloquear `chart.umd.js` com `page.route(...).abort()`
-- [ ] **E2E-DSH-04** [G] Entregar um `chart.umd.js` que lança exceção no construtor
-- [ ] **E2E-DSH-05** [G] Gravar todas as requisições de rede durante a navegação completa
+- [x] **E2E-DSH-01** [G] Abrir sem parâmetros com uma base carregada — passa · `e2e/test_dashboard.py`
+- [x] **E2E-DSH-02** [G] Comparar, para cada semana, a cor da barra (`datasets[0].backgroundColor[i]`) com a linha "Acima do limite"… — passa · `e2e/test_dashboard.py`
+- [x] **E2E-DSH-03** [G] Bloquear `chart.umd.js` com `page.route(...).abort()` — passa (aviso e tabela); o canvas que não some virou o E2E-DSH-16 (xfail) · `e2e/test_dashboard.py`
+- [x] **E2E-DSH-04** [G] Entregar um `chart.umd.js` que lança exceção no construtor — passa · `e2e/test_dashboard.py`
+- [x] **E2E-DSH-05** [G] Gravar todas as requisições de rede durante a navegação completa — passa · `e2e/test_dashboard.py`
 - [ ] **E2E-DSH-06** [B] Tooltip da semana com média 0,25
 - [ ] **E2E-DSH-07** [G] Trocar só o município e aplicar
-- [ ] **E2E-DSH-08** [B] Município de maior volume inativo no catálogo
-- [ ] **E2E-DSH-09** [B] Alterar o `value` de uma `<option>` pelo DOM para um código inexistente e enviar
+- [x] **E2E-DSH-08** [B] Município de maior volume inativo no catálogo — xfail (bug registrado) · `e2e/test_dashboard.py`
+- [x] **E2E-DSH-09** [B] Alterar o `value` de uma `<option>` pelo DOM para um código inexistente e enviar — passa (nenhum gráfico de outra série); a mensagem em inglês ficou como xfail · `e2e/test_dashboard.py`
 - [ ] **E2E-DSH-09b** [G] Período invertido digitado nos campos de data
 - [ ] **E2E-DSH-10** [G] Preencher datas com `fill()` no Chromium, Firefox e WebKit
 - [ ] **E2E-DSH-11** [G] Aplicar filtro, depois usar Voltar e Avançar do navegador
 - [ ] **E2E-DSH-12** [G] Série curta (< 9 semanas)
 - [ ] **E2E-DSH-13** [G] Série só com zeros
-- [ ] **E2E-DSH-14** [G] Link "Ver os alertas desta série"
-- [ ] **E2E-DSH-15** [G] Tempo percebido: da navegação até o gráfico desenhado, com a base de 10 mil registros
+- [x] **E2E-DSH-14** [G] Link "Ver os alertas desta série" — passa · `e2e/test_dashboard.py`
+- [x] **E2E-DSH-15** [G] Tempo percebido: da navegação até o gráfico desenhado, com a base de 10 mil registros — passa; `lento` (roda com `-m "e2e and lento"`) · `e2e/test_dashboard.py`
+- [x] **E2E-DSH-16** [B] *(achado)* Gráfico quebrado: `.grafico canvas { display: block }` anula o `hidden` e deixa um quadro vazio anunciado como imagem — xfail (bug registrado) · `e2e/test_dashboard.py`
 
 ## E2E — T03 — Painel e detalhe do alerta
 
-- [ ] **E2E-ALE-01** [G] Fluxo feliz: Novo → Em investigação → Encerrado pelo formulário
-- [ ] **E2E-ALE-02** [G] Duas abas (dois `BrowserContext`, mesmo alerta): a aba A muda a situação, a aba B envia com a página antiga
-- [ ] **E2E-ALE-03** [B] Duplo clique em "Registrar situação"
-- [ ] **E2E-ALE-04** [G] Alterar `versao` pelo DOM para 999 e enviar
-- [ ] **E2E-ALE-05** [G] Adicionar pelo DOM a opção `novo` num alerta "Em investigação" e enviar
-- [ ] **E2E-ALE-06** [G] Atualizar a página (F5) depois do POST bem-sucedido
+- [x] **E2E-ALE-01** [G] Fluxo feliz: Novo → Em investigação → Encerrado pelo formulário — passa · `e2e/test_alertas.py`
+- [x] **E2E-ALE-02** [G] Duas abas (dois `BrowserContext`, mesmo alerta): a aba A muda a situação, a aba B envia com a página antiga — passa com transição diferente; com a mesma transição virou o E2E-ALE-15 (xfail) · `e2e/test_alertas.py`
+- [x] **E2E-ALE-03** [B] Duplo clique em "Registrar situação" — passa no Chromium: o duplo clique grava uma vez, com mensagem de sucesso; o BUG não se confirmou · `e2e/test_alertas.py`
+- [x] **E2E-ALE-04** [G] Alterar `versao` pelo DOM para 999 e enviar — passa · `e2e/test_alertas.py`
+- [x] **E2E-ALE-05** [G] Adicionar pelo DOM a opção `novo` num alerta "Em investigação" e enviar — passa (nada gravado); a mensagem em inglês ficou como xfail · `e2e/test_alertas.py`
+- [x] **E2E-ALE-06** [G] Atualizar a página (F5) depois do POST bem-sucedido — passa · `e2e/test_alertas.py`
 - [ ] **E2E-ALE-07** [G] Alerta substituído
 - [ ] **E2E-ALE-08** [B] Observação com 600 caracteres colada
-- [ ] **E2E-ALE-09** [G] Nomes de agravo e município e observação com `<img src=x onerror=alert(1)>`
+- [x] **E2E-ALE-09** [G] Nomes de agravo e município e observação com `<img src=x onerror=alert(1)>` — passa · `e2e/test_alertas.py`
 - [ ] **E2E-ALE-10** [G] 45 alertas: navegar pelas páginas com filtro ativo
 - [ ] **E2E-ALE-11** [G] `?pagina=999` e `?pagina=abc` digitados na URL
 - [ ] **E2E-ALE-12** [B] Filtro com um parâmetro inválido (`?municipio=9999999&agravo=A90`)
 - [ ] **E2E-ALE-13** [D] Contadores (KPIs) × lista — aguarda decisão da equipe
 - [ ] **E2E-ALE-14** [D] Horários do histórico com o navegador em `America/Maceio` — aguarda decisão da equipe
+- [x] **E2E-ALE-15** [B] *(achado)* Aba antiga envia a mesma transição: "Select a valid choice" em inglês, em vez de "alterado por outra pessoa" — xfail (bug registrado) · `e2e/test_alertas.py`
 
 ## E2E — T04 — Status das cargas
 
@@ -277,18 +279,18 @@ Suíte atual: 493 passando, 73 xfail, 0 XPASS, 1 pulado (o `lento`, que só roda
 - [ ] **E2E-A11Y-03** [B] Mensagens de sucesso e erro depois do POST
 - [ ] **E2E-A11Y-04** [B] Link da tela atual na navegação
 - [ ] **E2E-A11Y-05** [G] Gráfico
-- [ ] **E2E-ROB-01** [G] Em todos os testes: `page.on("pageerror")` e `console` com nível `error`
-- [ ] **E2E-ROB-02** [G] Em todos os testes: respostas 5xx
+- [x] **E2E-ROB-01** [G] Em todos os testes: `page.on("pageerror")` e `console` com nível `error` — fixture automática em todo teste com `page` · `e2e/conftest.py`
+- [x] **E2E-ROB-02** [G] Em todos os testes: respostas 5xx — fixture automática em todo teste com `page` · `e2e/conftest.py`
 - [ ] **E2E-ROB-03** [G] Zoom de texto 200% (`device_scale_factor` + CSS)
 
 ## E2E — jornada ponta a ponta
 
-- [ ] Catálogos → importação → login pela tela → gráfico → alerta → investigação → reimportação corrigida → alerta substituído → T04
+- [x] Catálogos → importação → login pela tela → gráfico → alerta → investigação → reimportação corrigida → alerta substituído → T04 — passa; `lento` · `e2e/test_jornada.py`
 
 ## E2E — critério de pronto
 
-- [ ] Fases 0–3 implementadas; BUG com `xfail(strict=True, reason="E2E-…")`
+- [x] Fases 0–3 implementadas; BUG com `xfail(strict=True, reason="E2E-…")`
 - [ ] `pytest -m e2e` passa 5× seguidas, sem retry, nos três navegadores
 - [ ] Toda tela com ao menos um teste axe, sem `serious`/`critical` fora dos BUG registrados
-- [ ] Falhas na CI publicam trace e screenshot
+- [x] Falhas na CI publicam trace e screenshot
 - [ ] Itens DECISÃO respondidos antes do teste correspondente
