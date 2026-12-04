@@ -16,3 +16,13 @@ import pytest
 def banco_limpo(db):
     """Banco de teste vazio (o pytest-django já faz o ``flush`` entre testes)."""
     yield
+
+
+def pytest_collection_modifyitems(config, items):
+    """Testes ``lento`` só rodam quando pedidos: ``pytest -m lento``."""
+    if "lento" in (config.getoption("markexpr") or ""):
+        return
+    pular = pytest.mark.skip(reason="orçamento de desempenho; rode com -m lento")
+    for item in items:
+        if "lento" in item.keywords:
+            item.add_marker(pular)
