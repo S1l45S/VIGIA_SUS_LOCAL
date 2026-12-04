@@ -226,6 +226,7 @@ Legenda do resultado esperado do teste:
 | ALE-15 | `montar_anomalia` para toda segunda-feira de 2000 a 2099 | 📖 | — | (ano_epi, semana_epi) igual ao `rotulo_semana` do dashboard: os dois módulos concordam | GUARDA |
 | ALE-16 | Usuário desativado depois do login (sessão viva) | 📖 | o backend devolve anônimo | Redireciona para o login; nada gravado | GUARDA |
 | ALE-17 | `ALERTAS_SEMANAS_RECENTES=` (definida e vazia), que o comentário das settings documenta como "todas as anomalias" | ✅ teste | `int("")` → `ValueError`: a aplicação **não sobe** | Vazio equivale a 0 (todas) | BUG |
+| ALE-18 | Corrida de dois gestores em que o perdedor lê o alerta **depois** da gravação do vencedor | ✅ teste | Recusado com `TransicaoInvalida` ("Encerrado → Em investigação"), porque a transição é conferida antes da versão (SEQ-07); nada é gravado | A integridade está garantida. A mensagem pode confundir quem viu o alerta como "Novo"; avaliar trocar pela de conflito quando a situação lida pela tela difere da atual | DECISÃO |
 
 ### 3.9 `dashboard`
 
@@ -391,7 +392,7 @@ sem ninguém precisar lembrar.
 
 Checklist item a item: `docs/testes/checklist.md`.
 
-Atualizado em 04/12/2026. Suíte: **263 passando, 25 xfail** (nenhum XPASS), estável em
+Atualizado em 04/12/2026. Suíte: **290 passando, 33 xfail** (nenhum XPASS), estável em
 três execuções em ordem aleatória; `ruff` (flags da CI) e `manage.py check` limpos.
 
 | Fase | Situação | Arquivos |
@@ -399,9 +400,10 @@ três execuções em ordem aleatória; `ruff` (flags da CI) e `manage.py check` 
 | 0 — Base | Feita: `pyproject.toml` (settings, marcas, `--strict-markers`, `xfail_strict`); `hypothesis`, `pytest-randomly` e `sortedcontainers` no `requirements.txt`; `banco_limpo` único na raiz; sentinela de replica set | `pyproject.toml`, `conftest.py`, `config/tests/test_infraestrutura.py` |
 | 1 — Integridade | Feita: ING-17, ING-18, ING-19 (e reimportação que falha preserva a carga anterior), DET-22, ALE-12 como GUARDA; ING-01, ING-03, ING-07, ING-09 e ING-15 como BUG | `ingestao/tests/test_carga_integridade.py`, `ingestao/tests/test_validacao_quebra.py`, `deteccao/tests/test_indices.py`, `alertas/tests/test_indices.py` |
 | 2 — Correção do sinal | Feita, exceto DET-04 (DECISÃO): DET-01 a DET-03 e DET-08 como GUARDA; DET-05, 06, 07, 09, 10 e 11 como BUG; CAL-01 a CAL-03 como GUARDA e CAL-04 a CAL-07 como BUG; FON-01 e FON-02 como GUARDA e FON-03 e FON-06 como BUG; ALE-10 e ALE-17 e DSH-01 como BUG | `deteccao/tests/test_estatistica_quebra.py`, `ingestao/tests/test_calendario_quebra.py`, `ingestao/tests/test_fontes_quebra.py`, `alertas/tests/test_configuracao.py`, `dashboard/tests/test_views_quebra.py` |
-| 3 — Contrato com o usuário | Pendente | — |
+| 3 — Contrato com o usuário | Feita: ALE-02 (corrida real com threads, 10 rodadas), ALE-04, INF-04 (todas as rotas das telas descobertas no resolver) e INF-05 (todos os templates) como GUARDA; CMD-06, ALE-08, T04-01, DSH-02, DSH-03 e DSH-07 como BUG. A corrida revelou o ALE-18 (DECISÃO) | `alertas/tests/test_views_quebra.py`, `ingestao/tests/test_comandos_quebra.py`, `dashboard/tests/test_consulta_quebra.py`, `config/tests/test_seguranca_transversal.py` |
 | 4 — Restante | Pendente | — |
 
 Conferência dos testes GUARDA de reversão: com o `transaction.atomic()` de `carga.py`
 trocado por um contexto vazio, os 4 testes de "tudo ou nada" falham. Eles detectam a
-regressão que prometem detectar.
+regressão que prometem detectar. O mesmo vale para o ALE-02: sem o controle de versão
+em `alterar_situacao`, o teste de corrida falha.
