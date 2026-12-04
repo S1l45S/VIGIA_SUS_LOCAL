@@ -1,6 +1,6 @@
 """Casos de quebra do detector (μ + 2σ, 8 semanas).
 
-Spec: docs/testes/spec-testes.md, seção 3.1 (DET-01 a DET-11).
+Spec: docs/testes/spec-testes.md, seção 3.1 (DET-01 a DET-19 e DET-21).
 Oráculo independente: ``statistics.fmean`` e ``statistics.pstdev``.
 """
 
@@ -160,3 +160,126 @@ def test_serie_com_date_e_datetime_misturados_e_tratada():
         return  # recusar com mensagem clara também é aceitável
 
     assert [r["anomalia"] for r in resultados] == [True]
+
+
+# ================================================================ fase 4
+def _registros(semanas, *, agravo="A90", municipio="2800308", quantidade=10):
+    return [
+        {
+            "agravo_codigo": agravo,
+            "municipio_codigo": municipio,
+            "semana_inicio": SEGUNDA + timedelta(weeks=s),
+            "quantidade": quantidade,
+        }
+        for s in semanas
+    ]
+
+
+# ------------------------------------------------------------------ DET-12
+def test_detector_nao_normaliza_o_codigo_quem_garante_e_a_ingestao():
+    """'A90 ' é outra série para o detector. A ingestão remove os espaços antes
+    (ING-05, em ingestao/tests/test_carga_entradas_quebra.py)."""
+    registros = _registros(range(5)) + _registros(range(5, 9), agravo="A90 ")
+
+    assert processar_series(registros, persistir=False) == []  # nenhuma série com 9 semanas
+
+
+# ------------------------------------------------------------------ DET-13
+@pytest.mark.propriedade
+@given(st.permutations(list(range(12))))
+def test_ordem_de_entrada_nao_muda_o_resultado(ordem):
+    quantidades = [3, 5, 4, 6, 5, 4, 7, 6, 20, 5, 4, 30]
+    registros = [_registro(i, quantidades[i]) for i in range(12)]
+
+    assert processar_series([registros[i] for i in ordem], persistir=False) == processar_series(
+        registros, persistir=False
+    )
+
+
+# ------------------------------------------------------------------ DET-14
+def test_lacuna_no_meio_avalia_exatamente_as_semanas_com_oito_anteriores_contiguas():
+    # semanas 0..8, buraco na 9, semanas 10..19
+    registros = _registros(list(range(9)) + list(range(10, 20)))
+
+    resultados = processar_series(registros, persistir=False)
+
+    avaliadas = [(r["semana_inicio"] - SEGUNDA).days // 7 for r in resultados]
+    assert avaliadas == [8, 18, 19]
+
+
+# ------------------------------------------------------------------ DET-15
+def test_intervalo_de_seis_dias_e_lacuna():
+    registros = _registros(range(8))
+    registros.append({**registros[-1], "semana_inicio": registros[-1]["semana_inicio"] + timedelta(days=6)})
+
+    assert processar_series(registros, persistir=False) == []
+
+
+# ------------------------------------------------------------------ DET-16
+@pytest.mark.parametrize("janela", [True, 0, -1, 8.0, "8", None])
+def test_janela_invalida_e_recusada_nas_duas_funcoes(janela):
+    with pytest.raises(ValueError, match="inteiro positivo"):
+        calcular_referencias([1] * 8, janela=janela)
+    with pytest.raises(ValueError, match="inteiro positivo"):
+        processar_series(_registros(range(9)), janela=janela, persistir=False)
+
+
+# ------------------------------------------------------------------ DET-17
+def test_janela_maior_que_a_serie_nao_gera_resultado():
+    assert processar_series(_registros(range(9)), janela=20, persistir=False) == []
+
+
+# ------------------------------------------------------------------ DET-18
+def test_saida_ordenada_por_agravo_municipio_e_data():
+    registros = []
+    for agravo in ("B55", "A90", "A50"):
+        for municipio in ("2804805", "2800308"):
+            registros += _registros(range(10), agravo=agravo, municipio=municipio)
+    registros.reverse()
+
+    chaves = [
+        (r["agravo_codigo"], r["municipio_codigo"], r["semana_inicio"])
+        for r in processar_series(registros, persistir=False)
+    ]
+
+    assert chaves == sorted(chaves)
+    assert len(chaves) == 3 * 2 * 2
+
+
+# ------------------------------------------------------------------ DET-19
+@pytest.mark.django_db
+@pytest.mark.integracao
+@pytest.mark.xfail(
+    raises=AssertionError,
+    reason=(
+        "BUG-DET-19: com persistir=True fora de transação, as séries processadas antes "
+        "do erro ficam gravadas"
+    ),
+)
+def test_erro_numa_serie_nao_deixa_resultados_parciais_de_outra():
+    from deteccao.models import ResultadoDeteccao
+
+    valida = _registros(range(9), agravo="A50")  # processada primeiro (ordem alfabética)
+    duplicada = _registros(range(9), agravo="A90") + _registros([3], agravo="A90")
+
+    with pytest.raises(ValueError, match="duplicadas"):
+        processar_series(valida + duplicada)
+
+    assert ResultadoDeteccao.objects.count() == 0
+
+
+# ------------------------------------------------------------------ DET-21
+@pytest.mark.django_db
+@pytest.mark.integracao
+def test_reprocessar_atualiza_sem_duplicar_e_renova_calculado_em():
+    from deteccao.models import ResultadoDeteccao
+
+    registros = _registros(range(12))
+    processar_series(registros)
+    primeira = dict(ResultadoDeteccao.objects.values_list("semana_inicio", "calculado_em"))
+
+    processar_series(registros)
+    segunda = dict(ResultadoDeteccao.objects.values_list("semana_inicio", "calculado_em"))
+
+    assert ResultadoDeteccao.objects.count() == 4 == len(primeira) == len(segunda)
+    assert all(segunda[s] >= primeira[s] for s in primeira)

@@ -125,7 +125,7 @@ Legenda do resultado esperado do teste:
 | ING-11 | Arquivo com `;` como separador | 📖 | uma única coluna → "Colunas obrigatórias ausentes" | Igual, com motivo claro | GUARDA |
 | ING-12 | Nome com outra normalização Unicode (NFD × NFC: `São Cristóvão`) | 📖 | "Nome do município divergente" | Comparar em NFC | BUG |
 | ING-13 | Nome em outra caixa (`ARACAJU`) | 📖 | rejeitado | Definir se a comparação ignora caixa | DECISÃO |
-| ING-14 | Linhas em branco e campos entre aspas com quebra de linha | 📖 | `numero = enumerate(start=2)` não acompanha `leitor.line_num` | O número de linha informado bate com a linha real do arquivo | BUG |
+| ING-14 | Linhas em branco e campos entre aspas com quebra de linha | 📖 | `numero = enumerate(start=2)` não acompanha `leitor.line_num` | O número de linha informado bate com a linha real do arquivo. **Bloqueado pelo ING-15:** o número da linha não é gravado em lugar nenhum, então não há o que conferir de fora | BUG |
 | ING-15 | Rejeições por linha | 📖 | ficam só na lista `rejeicoes` e se perdem; a carga guarda só a contagem | Contrato §6.7: gravar número da linha e motivo | BUG |
 | ING-16 | Carga com 1 linha válida e 99 rejeitadas | 📖 | `ACEITA` | Contrato §6: não declarar a carga concluída integralmente com rejeições | DECISÃO |
 | ING-17 | Falha **injetada** em `processar_series` (via `monkeypatch`) durante a carga | ❓ | — | Nenhum `RegistroSemanal`, `ResultadoDeteccao` ou `Alerta` novo; uma única `CargaDeDados` `REJEITADA` com o motivo; a exceção sobe | GUARDA (prioridade máxima: promessa do README, sem teste hoje) |
@@ -152,7 +152,7 @@ Legenda do resultado esperado do teste:
 | CAL-08 | `semana_da_data(date(9999, 12, 31))` e `date(1, 1, 1)` | ✅ sonda | `ValueError: year 10000 is out of range` | `ValueError` com a mensagem do módulo | BUG (baixo) |
 | CAL-09 | `semana_da_data(datetime(...))` | ✅ sonda | `TypeError: can't compare` | Aceitar e usar `.date()`, ou rejeitar com mensagem clara | BUG |
 | CAL-10 | `com_dv("٢٨٠٠٣٠")` (dígitos arábicos) | ✅ sonda | devolve `'٢٨٠٠٣٠8'`, um código misto que vai para o catálogo | Aceitar só ASCII | BUG |
-| CAL-11 | Os 75 municípios de `data/catalogos/municipios_se.csv` passam no dígito verificador | 📖 | — | Todos válidos (oráculo: lista oficial do IBGE) | GUARDA |
+| CAL-11 | Todos os municípios de `data/catalogos/municipios_se.csv` passam no dígito verificador (hoje o arquivo tem só Aracaju, não 75) | ✅ teste | — | Todos válidos (oráculo: lista oficial do IBGE) | GUARDA |
 
 ### 3.5 `ingestao` — fontes, agregação e preparação (`fontes/`, `agregacao.py`, `preparacao.py`, `saida.py`)
 
@@ -242,17 +242,18 @@ Legenda do resultado esperado do teste:
 | DSH-08 | `para_grafico`: listas com o mesmo tamanho e `None` (nunca `NaN`) onde não há referência; o JSON é válido para `JSON.parse` | 📖 | — | Igual | GUARDA |
 | DSH-09 | `ultima_carga_aceita` com empate de `criada_em` | 📖 | sem desempate por `-pk` (T04 tem) | Mesma regra da T04 | BUG (baixo) |
 | DSH-10 | Semana com `RegistroSemanal` e sem `ResultadoDeteccao`, e o contrário | 📖 | o ponto sai sem banda; resultado órfão é ignorado | Igual; o resultado órfão não aparece | GUARDA |
+| DSH-11 | Só `fim=0001-01-01`, sem `inicio` (achado na fase 4) | ✅ teste | `resolver_periodo` calcula `fim − 51 semanas` → `OverflowError` → 500 | 200, com o início limitado a `date.min` ou erro no form | BUG (baixo) |
 
 ### 3.10 Configuração, infraestrutura e transversais
 
 | ID | Ataque | Evidência | Observado | Esperado | Tipo |
 |---|---|---|---|---|---|
-| INF-01 | `DJANGO_SECRET_KEY` ausente | 📖 | `SECRET_KEY=None` | `manage.py check` falha com mensagem clara | GUARDA |
+| INF-01 | `DJANGO_SECRET_KEY` ausente | ✅ teste | `manage.py check` **passa**; o `ImproperlyConfigured` só aparece quando algo lê a chave (sessão, login), como 500 | `manage.py check` falha com mensagem clara | BUG |
 | INF-02 | `DJANGO_DEBUG` = `1`, `yes`, `TRUE ` | 📖 | só `true` (sem espaços) liga | Documentar ou aceitar os sinônimos | DECISÃO |
 | INF-03 | `DJANGO_ALLOWED_HOSTS="a, b"` | 📖 | `" b"` com espaço não casa | `strip` em cada item | BUG (baixo) |
 | INF-04 | Toda rota fora do admin exige login | 📖 | — | Teste gerado a partir de `get_resolver()`: toda URL nomeada responde 302 para o login quando anônima | GUARDA |
 | INF-05 | Nenhum template exibe `{{ ...|safe }}` ou `autoescape off` com dado do banco | 📖 | — | Teste estático por `grep` nos templates | GUARDA |
-| INF-06 | Desempenho da importação: 10 mil linhas (20 municípios × 5 agravos × 100 semanas) | 📖 | 2 consultas de catálogo por linha + upsert + detecção por série | Orçamento de tempo definido (sugestão: < 60 s no CI) | `lento` |
+| INF-06 | Desempenho da importação: 10 mil linhas (20 municípios × 5 agravos × 100 semanas) | ✅ teste | **78 s** numa máquina de desenvolvimento (2 consultas de catálogo por linha + upsert + detecção por série) | Orçamento de tempo definido (sugestão: < 60 s no CI); hoje acima | `lento`, DECISÃO |
 
 ## 4. Problemas na infraestrutura de testes atual
 
@@ -392,8 +393,10 @@ sem ninguém precisar lembrar.
 
 Checklist item a item: `docs/testes/checklist.md`.
 
-Atualizado em 04/12/2026. Suíte: **290 passando, 33 xfail** (nenhum XPASS), estável em
-três execuções em ordem aleatória; `ruff` (flags da CI) e `manage.py check` limpos.
+Atualizado em 04/12/2026. Suíte: **493 passando, 73 xfail** (nenhum XPASS) e 1 pulado
+(o `lento`, que só roda com `pytest -m lento`), estável em três execuções em ordem aleatória;
+`ruff` (flags da CI) e `manage.py check` limpos. Cobertura de ramos dos módulos críticos:
+`estatistica.py`, `validacao.py` e `alertas/dominio.py` 100%, `calendario.py` 96%, `carga.py` 94%.
 
 | Fase | Situação | Arquivos |
 |---|---|---|
@@ -401,7 +404,7 @@ três execuções em ordem aleatória; `ruff` (flags da CI) e `manage.py check` 
 | 1 — Integridade | Feita: ING-17, ING-18, ING-19 (e reimportação que falha preserva a carga anterior), DET-22, ALE-12 como GUARDA; ING-01, ING-03, ING-07, ING-09 e ING-15 como BUG | `ingestao/tests/test_carga_integridade.py`, `ingestao/tests/test_validacao_quebra.py`, `deteccao/tests/test_indices.py`, `alertas/tests/test_indices.py` |
 | 2 — Correção do sinal | Feita, exceto DET-04 (DECISÃO): DET-01 a DET-03 e DET-08 como GUARDA; DET-05, 06, 07, 09, 10 e 11 como BUG; CAL-01 a CAL-03 como GUARDA e CAL-04 a CAL-07 como BUG; FON-01 e FON-02 como GUARDA e FON-03 e FON-06 como BUG; ALE-10 e ALE-17 e DSH-01 como BUG | `deteccao/tests/test_estatistica_quebra.py`, `ingestao/tests/test_calendario_quebra.py`, `ingestao/tests/test_fontes_quebra.py`, `alertas/tests/test_configuracao.py`, `dashboard/tests/test_views_quebra.py` |
 | 3 — Contrato com o usuário | Feita: ALE-02 (corrida real com threads, 10 rodadas), ALE-04, INF-04 (todas as rotas das telas descobertas no resolver) e INF-05 (todos os templates) como GUARDA; CMD-06, ALE-08, T04-01, DSH-02, DSH-03 e DSH-07 como BUG. A corrida revelou o ALE-18 (DECISÃO) | `alertas/tests/test_views_quebra.py`, `ingestao/tests/test_comandos_quebra.py`, `dashboard/tests/test_consulta_quebra.py`, `config/tests/test_seguranca_transversal.py` |
-| 4 — Restante | Pendente | — |
+| 4 — Restante | Feita: todos os itens GUARDA e BUG restantes, exceto o ING-14, que depende do ING-15 (o número da linha não é gravado). Achados durante a fase: DSH-11 (BUG novo), INF-01 (era GUARDA, é BUG) e INF-06 (78 s, acima da sugestão; orçamento é DECISÃO). Os testes `lento` só rodam com `-m lento` | `deteccao/tests/test_backtest_quebra.py`, `ingestao/tests/test_carga_entradas_quebra.py`, `ingestao/tests/test_desempenho.py`, `config/tests/test_configuracao_quebra.py` e os arquivos `*_quebra.py` das fases anteriores |
 
 Conferência dos testes GUARDA de reversão: com o `transaction.atomic()` de `carga.py`
 trocado por um contexto vazio, os 4 testes de "tudo ou nada" falham. Eles detectam a

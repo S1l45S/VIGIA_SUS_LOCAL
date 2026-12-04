@@ -1,4 +1,4 @@
-"""ALE-10 e ALE-17: a leitura de ALERTAS_SEMANAS_RECENTES nas settings."""
+"""ALE-10, ALE-11 e ALE-17: a leitura de ALERTAS_SEMANAS_RECENTES nas settings."""
 
 import os
 import subprocess
@@ -48,3 +48,16 @@ def test_valor_negativo_e_recusado_ao_carregar_as_settings():
 )
 def test_valor_vazio_equivale_a_todas_as_anomalias():
     assert _carregar_settings("").returncode == 0
+
+
+@pytest.mark.xfail(
+    raises=AssertionError,
+    reason="BUG-ALE-11: valor não numérico dá ValueError do int() sem citar a variável",
+)
+def test_valor_nao_numerico_falha_citando_a_variavel():
+    resultado = _carregar_settings("abc")
+
+    mensagem = resultado.stderr.strip().splitlines()[-1]  # a do erro, não o traceback
+
+    assert resultado.returncode != 0
+    assert "ALERTAS_SEMANAS_RECENTES" in mensagem, mensagem
