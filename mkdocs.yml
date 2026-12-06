@@ -34,6 +34,21 @@ theme:
 plugins:
   - search:
       lang: pt
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: google
+            show_source: true
+            show_if_no_docstring: true
+            members_order: source
+            show_signature_annotations: true
+            separate_signature: true
+            merge_init_into_class: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
 
 markdown_extensions:
   - admonition
@@ -63,3 +78,10 @@ nav:
       - Spec unitários e integração: testes/spec-testes.md
       - Spec E2E (Playwright): testes/spec-e2e-playwright.md
       - Checklist: testes/checklist.md
+  - Referência do código:
+      - referencia/index.md
+      - Ingestão: referencia/ingestao.md
+      - Detecção: referencia/deteccao.md
+      - Alertas: referencia/alertas.md
+      - Dashboard: referencia/dashboard.md
+      - Domínio: referencia/dominio.md
