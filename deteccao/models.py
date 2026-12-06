@@ -2,6 +2,13 @@ from django.db import models
 
 
 class ResultadoDeteccao(models.Model):
+    """Resultado do detector para uma semana de uma série (agravo × município).
+
+    Guarda o observado, a média móvel e o desvio padrão das semanas anteriores, o
+    limite μ + 2σ e se a semana é anomalia (observado estritamente maior que o
+    limite, RN02). Há no máximo um resultado por série e semana; reprocessar
+    atualiza o registro e ``calculado_em``.
+    """
     agravo_codigo = models.CharField(max_length=30)
     municipio_codigo = models.CharField(max_length=7)
     semana_inicio = models.DateField()

@@ -15,14 +15,21 @@ def _ler(caminho):
 
 
 class Command(BaseCommand):
+    """``manage.py backtest_sintetico``: mede o detector na base sintética (OBJ02).
+
+    Lê a base, os surtos e o ``.meta.json`` da semente pedida e grava
+    ``relatorio_backtest_s<semente>.md`` na mesma pasta.
+    """
     help = "Mede detecção de surtos e falsos positivos do detector na base sintética (OBJ02)."
 
     def add_arguments(self, parser):
+        """Opções: ``--semente``, ``--pasta`` e ``--janela``."""
         parser.add_argument("--semente", type=int, default=42)
         parser.add_argument("--pasta", default="data/sinteticos")
         parser.add_argument("--janela", type=int, default=8)
 
     def handle(self, *args, **opts):
+        """Executa o backtest, grava o relatório e imprime as taxas principais."""
         pasta, s = Path(opts["pasta"]), opts["semente"]
         registros = _ler(pasta / f"base_sintetica_s{s}.csv")
         surtos = _ler(pasta / f"surtos_injetados_s{s}.csv")

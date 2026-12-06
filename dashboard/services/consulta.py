@@ -32,6 +32,16 @@ def rotulo_semana(semana_inicio):
 
 @dataclass(frozen=True)
 class PontoSerie:
+    """Uma semana da série exibida no dashboard.
+
+    Attributes:
+        semana_inicio: segunda-feira da semana.
+        rotulo: rótulo ``SE nn/aaaa`` calculado a partir da data.
+        observado: notificações da semana.
+        media_movel: média das 8 semanas anteriores, ou ``None`` sem histórico.
+        limite_superior: limite μ + 2σ, ou ``None`` sem histórico.
+        anomalia: ``True`` se o observado passou do limite.
+    """
     semana_inicio: date
     rotulo: str
     observado: int
@@ -41,15 +51,18 @@ class PontoSerie:
 
     @property
     def media_formatada(self):
+        """Média móvel com uma casa decimal e vírgula, ou "—"."""
         return formatar_decimal(self.media_movel)
 
     @property
     def limite_formatado(self):
+        """Limite superior com uma casa decimal e vírgula, ou "—"."""
         return formatar_decimal(self.limite_superior)
 
 
 @dataclass(frozen=True)
 class SerieTemporal:
+    """Série semanal de um agravo num município, pronta para o gráfico e a tabela."""
     municipio_codigo: str
     agravo_codigo: str
     inicio: date | None
@@ -63,14 +76,17 @@ class SerieTemporal:
 
     @property
     def total_notificacoes(self):
+        """Soma das notificações do período."""
         return sum(ponto.observado for ponto in self.pontos)
 
     @property
     def semanas_em_anomalia(self):
+        """Quantidade de semanas acima do limite."""
         return sum(1 for ponto in self.pontos if ponto.anomalia)
 
     @property
     def semanas_sem_referencia(self):
+        """Quantidade de semanas sem média e limite (histórico insuficiente)."""
         return sum(1 for ponto in self.pontos if ponto.limite_superior is None)
 
     @property

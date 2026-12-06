@@ -1,0 +1,6 @@
+# Testes E2E com navegador real (docs/testes/spec-e2e-playwright.md).
+# Separado do requirements.txt: a imagem da aplicação não precisa de navegador.
+-r requirements.txt
+pytest-playwright==0.10.0
+playwright==1.65.3
+axe-playwright-python==0.1.10

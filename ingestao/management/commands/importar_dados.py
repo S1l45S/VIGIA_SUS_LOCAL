@@ -9,10 +9,12 @@ from ingestao.services.carga import importar_csv
 
 
 class Command(BaseCommand):
+    """``manage.py importar_dados --arquivo <csv>``: importa um CSV no regime tudo ou nada."""
 
     help = "Importa dados epidemiológicos de um arquivo CSV."
 
     def add_arguments(self, parser):
+        """Opção obrigatória: ``--arquivo``."""
 
         parser.add_argument(
             "--arquivo",
@@ -22,6 +24,11 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        """Importa o arquivo e imprime o resultado da carga.
+
+        Raises:
+            CommandError: o arquivo não existe ou a importação falhou.
+        """
 
         caminho = Path(options["arquivo"])
 

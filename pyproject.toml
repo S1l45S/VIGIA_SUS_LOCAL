@@ -1,9 +1,10 @@
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
-addopts = "--strict-markers -ra"
+addopts = "--strict-markers -ra -m 'not e2e'"
 xfail_strict = true
 markers = [
     "integracao: usa MongoDB real (replica set)",
     "propriedade: teste baseado em propriedades (hypothesis)",
     "lento: orçamento de desempenho; fora do ciclo rápido",
+    "e2e: navegador real (Playwright); só roda com -m e2e",
 ]

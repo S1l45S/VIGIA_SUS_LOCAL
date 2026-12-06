@@ -78,6 +78,7 @@ O layout é comum (`dashboard/base.html`): navegação com três links e nome do
 | E2E-DSH-13 | Série só com zeros | 📖 | "sem notificações no período" | Sem `<canvas>` e sem `<script id="dados-grafico">` | GUARDA |
 | E2E-DSH-14 | Link "Ver os alertas desta série" | 📖 | Leva para `/alertas/?municipio=…&agravo=…&situacao=todos` | Os selects do painel de alertas chegam preenchidos e a lista só tem a série | GUARDA |
 | E2E-DSH-15 | Tempo percebido: da navegação até o gráfico desenhado, com a base de 10 mil registros | 📖 RNF001 (hoje medido à mão no DevTools) | — | p95 < 3 s em 10 navegações (marca `lento`) | GUARDA |
+| E2E-DSH-16 | Gráfico que falha (script bloqueado ou quebrado), achado ao implementar o E2E-DSH-03 | ✅ navegador | `grafico.js` põe `hidden` no canvas, mas `.grafico canvas { display: block }` anula o atributo: fica um quadro vazio de 500 px, exposto ao leitor de tela como imagem | Canvas oculto (`[hidden] { display: none }` vencendo, ou `style.display`) | BUG |
 
 ### 3.3 T03 — Painel e detalhe do alerta
 
@@ -85,7 +86,7 @@ O layout é comum (`dashboard/base.html`): navegação com três links e nome do
 |---|---|---|---|---|---|
 | E2E-ALE-01 | Fluxo feliz: Novo → Em investigação → Encerrado pelo formulário | 📖 | — | Mensagem de sucesso; selo atualizado; histórico com duas entradas novas, usuário e observação; formulário some quando encerra | GUARDA |
 | E2E-ALE-02 | **Duas abas** (dois `BrowserContext`, mesmo alerta): a aba A muda a situação, a aba B envia com a página antiga | 📖 `versao` oculto | `ConflitoDeVersao` | A aba B vê "alterado por outra pessoa"; nada gravado por B; ao recarregar, B vê o estado de A e só as opções válidas | GUARDA |
-| E2E-ALE-03 | **Duplo clique** em "Registrar situação" | ❓ | Dois POSTs com a mesma `versao`: um grava e o outro dá conflito; a página final pode mostrar a mensagem de conflito para uma ação que deu certo | Uma entrada no histórico e mensagem coerente (botão desabilitado no envio, ou conflito silencioso para a mesma transição) | BUG / DECISÃO |
+| E2E-ALE-03 | **Duplo clique** em "Registrar situação" | ✅ Chromium: grava uma vez e mostra sucesso; Firefox e WebKit ainda não rodados | Dois POSTs com a mesma `versao`: um grava e o outro dá conflito; a página final pode mostrar a mensagem de conflito para uma ação que deu certo | Uma entrada no histórico e mensagem coerente (botão desabilitado no envio, ou conflito silencioso para a mesma transição) | BUG / DECISÃO |
 | E2E-ALE-04 | Alterar `versao` pelo DOM para 999 e enviar | 📖 | Conflito | Mensagem de conflito; nada gravado | GUARDA |
 | E2E-ALE-05 | Adicionar pelo DOM a opção `novo` num alerta "Em investigação" e enviar | 📖 | O form recusa a escolha | Mensagem de erro em português; nada gravado | GUARDA (verificar o idioma, ver E2E-DSH-09) |
 | E2E-ALE-06 | Atualizar a página (F5) depois do POST bem-sucedido | 📖 padrão POST/redirect/GET | — | Nenhum diálogo de reenvio; nenhuma entrada duplicada | GUARDA |
@@ -97,6 +98,7 @@ O layout é comum (`dashboard/base.html`): navegação com três links e nome do
 | E2E-ALE-12 | Filtro com um parâmetro inválido (`?municipio=9999999&agravo=A90`) | 📖 (ALE-08) | Mostra o erro **e** a lista de todos os abertos, ignorando o agravo válido | A lista não contradiz os filtros pedidos | BUG |
 | E2E-ALE-13 | Contadores (KPIs) × lista | 📖 | Os contadores ignoram os filtros | Documentar na tela que os contadores são gerais, ou filtrá-los | DECISÃO |
 | E2E-ALE-14 | Horários do histórico com o navegador em `America/Maceio` | 📖 | Exibidos em UTC, com o aviso "Horários em UTC" | Coerente com o aviso; ou passar a exibir no fuso local | DECISÃO |
+| E2E-ALE-15 | Duas abas, e a aba antiga envia a **mesma** transição que a outra já gravou (achado ao implementar o E2E-ALE-02) | ✅ navegador | O form é montado com o estado atual e recusa antes de olhar a versão: "Dados inválidos: Select a valid choice. em_investigacao is not one of the available choices." Nada é gravado | "Este alerta foi alterado por outra pessoa", como em qualquer conflito (ver ALE-18 na spec de unitários) | BUG |
 
 ### 3.4 T04 — Status das cargas
 
@@ -185,7 +187,7 @@ e2e/
    não serve estáticos nesse modo. Use a fixture `live_server` do `pytest-django`, que
    serve `staticfiles` em qualquer modo. **Não** aponte os testes para o container
    `app`: o gráfico falharia por falta do Chart.js e o teste mostraria um falso BUG.
-3. **Banco do `live_server`.** O servidor roda em outro thread e exige
+3. **Banco do `live_server`.** (Confirmado: dois testes seguidos não se enxergam; ver `e2e/test_base.py`.) O servidor roda em outro thread e exige
    `transactional_db`. Com o MongoDB, a limpeza entre testes é por `flush`. Use o
    `banco_limpo` unificado proposto na spec de unitários (seção 4.1) e confirme que dois
    testes seguidos não enxergam dados um do outro (❓).
@@ -271,3 +273,23 @@ e2e:
 - Cada teste falho na CI publica trace e screenshot como artefato.
 - Os itens `DECISÃO` têm resposta registrada (ADR ou documento da tela) antes do teste
   correspondente.
+
+## 7. Andamento da implementação
+
+Atualizado em 04/12/2026. Checklist item a item: `docs/testes/checklist.md`.
+
+| Fase | Situação | Arquivos |
+|---|---|---|
+| 0 — Base | Feita: `requirements-e2e.txt`; marca `e2e` fora do ciclo padrão (`-m 'not e2e'` no `pyproject.toml`); pasta `e2e/` ignorada quando o Playwright não está instalado; `live_server` com `transactional_db`; sessão por cookie; vigia automático de erro de JS e de console, 5xx, requisição externa e `dialog`; page objects; job `e2e` na CI (Chromium, sem `lento`, trace e screenshot nas falhas); sentinelas da base | `e2e/conftest.py`, `e2e/paginas/__init__.py`, `e2e/test_base.py`, `.github/workflows/ci-cd.yml` |
+| 1 — Barreiras de acesso | Feita: AUT-02, 07 e 08 passam; AUT-01, 03, 04, 05 e 06 são xfail | `e2e/test_autenticacao.py` |
+| 2 — Integridade da ação | Feita: ALE-01 a 06 e 09 passam, e a jornada 3.6 também; o ALE-03 não se confirmou como bug no Chromium; achado novo: ALE-15 | `e2e/test_alertas.py`, `e2e/test_jornada.py` |
+| 3 — Gráfico e dados | Feita: DSH-01 a 05, 14 e 15 passam; DSH-08 e 09 são xfail; achado novo: DSH-16 | `e2e/test_dashboard.py` |
+| 4 — Transversais | ROB-01 e ROB-02 feitos pela fixture automática; UX e A11Y pendentes | — |
+| 5 — Restante | Pendente | — |
+
+Notas da implementação:
+
+- O console do navegador registra "Failed to load resource" em toda resposta 4xx/5xx. O vigia ignora essa mensagem: as 5xx já são pegas pelo vigia de respostas, e as 4xx (403, 405) são esperadas em alguns testes.
+- As asserções de URL comparam a URL inteira. Uma regex como `/dashboard/$` também casa com `?next=/dashboard/` e fez o E2E-AUT-01 passar por engano na primeira versão.
+- Só o Chromium foi rodado localmente. Firefox e WebKit ficam para o job de `main` (seção 4.5).
+

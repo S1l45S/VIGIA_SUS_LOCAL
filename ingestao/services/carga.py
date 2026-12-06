@@ -12,6 +12,24 @@ from ingestao.services.validacao import (
 
 
 def importar_csv(caminho):
+    """Importa um CSV agregado por semana, no regime tudo ou nada.
+
+    Valida o arquivo inteiro antes de gravar. Depois, numa única transação do MongoDB,
+    grava a carga, os registros semanais, a detecção das séries afetadas e os
+    alertas. Se algo falha, nada fica gravado além de uma ``CargaDeDados``
+    ``REJEITADA`` com o motivo.
+
+    Args:
+        caminho: caminho do CSV (UTF-8, contrato em ``docs/ingestao/contrato-csv.md``).
+
+    Returns:
+        A ``CargaDeDados`` criada. Arquivo ilegível, cabeçalho inválido ou nenhuma
+            linha válida dão carga ``REJEITADA``, sem exceção.
+
+    Raises:
+        Exception: falha durante a gravação; a transação é revertida, a carga
+            rejeitada é registrada e o erro é relançado.
+    """
 
     rejeicoes = []
     registros = []
