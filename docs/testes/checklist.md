@@ -10,10 +10,10 @@ Legenda: **G** = GUARDA · **B** = BUG · **D** = DECISÃO · *(fase N)* = fase 
 
 | Spec | Itens | Feitos | Pendentes | Aguardam decisão |
 |---|---|---|---|---|
-| Unitários e integração | 137 | 34 | 89 | 14 |
+| Unitários e integração | 138 | 44 | 79 | 15 |
 | E2E (Playwright) | 52 | 0 | 50 | 2 |
 
-Suíte atual: 263 passando, 25 xfail, 0 XPASS; estável em ordem aleatória.
+Suíte atual: 290 passando, 33 xfail, 0 XPASS; estável em ordem aleatória.
 
 ## Unitários e integração — infraestrutura (fase 0)
 
@@ -132,7 +132,7 @@ Suíte atual: 263 passando, 25 xfail, 0 XPASS; estável em ordem aleatória.
 - [ ] **CMD-03** [B] UF `"S1"`, `"XX"`
 - [ ] **CMD-04** [D] `popular_catalogos` com um município removido do CSV — aguarda decisão da equipe
 - [ ] **CMD-05** [G] `popular_catalogos` duas vezes
-- [ ] **CMD-06** [B] *(fase 3)* `importar_dados` com carga `REJEITADA`
+- [x] **CMD-06** [B] *(fase 3)* `importar_dados` com carga `REJEITADA` — xfail (bug registrado) · `ingestao/tests/test_comandos_quebra.py`
 - [ ] **CMD-07** [B] `baixar_sinan --municipio 280030` (6 dígitos)
 - [ ] **CMD-08** [B] `baixar_sinan --ano-inicial 2026 --ano-final 2019`
 - [ ] **CMD-09** [G] `baixar_sinan` não toca no banco
@@ -143,7 +143,7 @@ Suíte atual: 263 passando, 25 xfail, 0 XPASS; estável em ordem aleatória.
 
 ## Unitários e integração — `ingestao` — tela T04 (`status_cargas.py`, `views.py`)
 
-- [ ] **T04-01** [B] *(fase 3)* `origem="C:\\Users\\fulano\\dados\\x.csv"` em servidor Linux
+- [x] **T04-01** [B] *(fase 3)* `origem="C:\\Users\\fulano\\dados\\x.csv"` em servidor Linux — xfail (bug registrado) · `ingestao/tests/test_comandos_quebra.py`
 - [ ] **T04-02** [B] `origem=""` e `origem="/"`
 - [ ] **T04-03** [G] 50 e 51 cargas
 - [ ] **T04-04** [G] Cargas com o mesmo `criada_em`
@@ -156,13 +156,13 @@ Suíte atual: 263 passando, 25 xfail, 0 XPASS; estável em ordem aleatória.
 ## Unitários e integração — `alertas`
 
 - [ ] **ALE-01** [G] Tabela completa da máquina de estados: 3 origens × 3 destinos × `substituido` (sim/não) × valores inválidos…
-- [ ] **ALE-02** [G] *(fase 3)* Duas threads chamam `alterar_situacao` com a mesma `versao_lida`
+- [x] **ALE-02** [G] *(fase 3)* Duas threads chamam `alterar_situacao` com a mesma `versao_lida` — passa · `alertas/tests/test_views_quebra.py`
 - [ ] **ALE-03** [G] Alerta substituído entre a leitura e o `update`
-- [ ] **ALE-04** [G] *(fase 3)* POST sem token CSRF (`Client(enforce_csrf_checks=True)`)
+- [x] **ALE-04** [G] *(fase 3)* POST sem token CSRF (`Client(enforce_csrf_checks=True)`) — passa · `alertas/tests/test_views_quebra.py`
 - [ ] **ALE-05** [G] Observação com 501 caracteres, só espaços, com HTML
 - [ ] **ALE-06** [G] `versao` = `0`, `-1`, `abc` ou ausente
 - [ ] **ALE-07** [G] `pk` malformado na URL (`zzz`, 24 caracteres hex inexistentes, `%00`)
-- [ ] **ALE-08** [B] *(fase 3)* Filtro do painel com um parâmetro inválido (`?municipio=9999999&agravo=A90`)
+- [x] **ALE-08** [B] *(fase 3)* Filtro do painel com um parâmetro inválido (`?municipio=9999999&agravo=A90`) — xfail (bug registrado) · `alertas/tests/test_views_quebra.py`
 - [ ] **ALE-09** [G] `pagina` = `abc`, `0`, `-1`, `99999`
 - [x] **ALE-10** [B] *(fase 2)* `ALERTAS_SEMANAS_RECENTES=-3` — xfail (bug registrado) · `alertas/tests/test_configuracao.py`
 - [ ] **ALE-11** [B] `ALERTAS_SEMANAS_RECENTES=abc`
@@ -172,16 +172,17 @@ Suíte atual: 263 passando, 25 xfail, 0 XPASS; estável em ordem aleatória.
 - [ ] **ALE-15** [G] `montar_anomalia` para toda segunda-feira de 2000 a 2099
 - [ ] **ALE-16** [G] Usuário desativado depois do login (sessão viva)
 - [x] **ALE-17** [B] *(fase 2)* `ALERTAS_SEMANAS_RECENTES=` (definida e vazia), que o comentário das settings documenta como "todas as… — xfail (bug registrado) · `alertas/tests/test_configuracao.py`
+- [ ] **ALE-18** [D] Corrida em que o perdedor lê depois da gravação recebe "transição inválida" em vez de "alterado por outra pessoa" — aguarda decisão da equipe
 
 ## Unitários e integração — `dashboard`
 
 - [x] **DSH-01** [B] *(fase 2)* O município de maior volume está inativo no catálogo — xfail (bug registrado) · `dashboard/tests/test_views_quebra.py`
-- [ ] **DSH-02** [B] *(fase 3)* Só `?municipio=X`, sem agravo
-- [ ] **DSH-03** [B] *(fase 3)* `formatar_decimal` com `nan`, `inf`, `-0.04`
+- [x] **DSH-02** [B] *(fase 3)* Só `?municipio=X`, sem agravo — xfail (bug registrado) · `dashboard/tests/test_consulta_quebra.py`
+- [x] **DSH-03** [B] *(fase 3)* `formatar_decimal` com `nan`, `inf`, `-0.04` — xfail (bug registrado) · `dashboard/tests/test_consulta_quebra.py`
 - [ ] **DSH-04** [B] `0.25`: tabela (Python) × tooltip (JS `toLocaleString`)
 - [ ] **DSH-05** [G] Só `inicio`, posterior ao último dado
 - [ ] **DSH-06** [G] Datas extremas (`0001-01-01`, `9999-12-31`) e formato `dd/mm/aaaa`
-- [ ] **DSH-07** [B] *(fase 3)* Mensagens de erro do form
+- [x] **DSH-07** [B] *(fase 3)* Mensagens de erro do form — xfail (bug registrado) · `dashboard/tests/test_consulta_quebra.py`
 - [ ] **DSH-08** [G] `para_grafico`: listas com o mesmo tamanho e `None` (nunca `NaN`) onde não há referência; o JSON é válido…
 - [ ] **DSH-09** [B] `ultima_carga_aceita` com empate de `criada_em`
 - [ ] **DSH-10** [G] Semana com `RegistroSemanal` e sem `ResultadoDeteccao`, e o contrário
@@ -191,8 +192,8 @@ Suíte atual: 263 passando, 25 xfail, 0 XPASS; estável em ordem aleatória.
 - [ ] **INF-01** [G] `DJANGO_SECRET_KEY` ausente
 - [ ] **INF-02** [D] `DJANGO_DEBUG` = `1`, `yes`, `TRUE ` — aguarda decisão da equipe
 - [ ] **INF-03** [B] `DJANGO_ALLOWED_HOSTS="a, b"`
-- [ ] **INF-04** [G] *(fase 3)* Toda rota fora do admin exige login
-- [ ] **INF-05** [G] *(fase 3)* Nenhum template exibe `{{ ...
+- [x] **INF-04** [G] *(fase 3)* Toda rota fora do admin exige login — passa · `config/tests/test_seguranca_transversal.py`
+- [x] **INF-05** [G] *(fase 3)* Nenhum template usa o filtro `safe`, `autoescape off` ou `mark_safe` — passa · `config/tests/test_seguranca_transversal.py`
 - [ ] **INF-06** [G, lento] Desempenho da importação: 10 mil linhas (20 municípios × 5 agravos × 100 semanas)
 
 ## Unitários e integração — critério de pronto
