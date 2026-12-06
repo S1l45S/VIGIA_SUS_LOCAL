@@ -4,22 +4,11 @@ import pytest
 from django.contrib.auth import get_user_model
 
 from alertas.contratos import AnomaliaDetectada
-from alertas.models import Alerta
-from deteccao.models import ResultadoDeteccao
 from deteccao.services.estatistica import processar_series
 from dominio.models import Agravo, Municipio
-from ingestao.models import CargaDeDados, RegistroSemanal
+from ingestao.models import RegistroSemanal
 
 SEGUNDA_INICIAL = date(2025, 1, 6)  # segunda-feira
-
-
-@pytest.fixture
-def banco_limpo(db):
-    """Zera as coleções usadas pelos testes para o resultado ser determinístico."""
-    for modelo in (
-        Alerta, ResultadoDeteccao, RegistroSemanal, CargaDeDados, Municipio, Agravo,
-    ):
-        modelo.objects.all().delete()
 
 
 @pytest.fixture

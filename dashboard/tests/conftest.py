@@ -3,21 +3,11 @@ from datetime import date, timedelta
 import pytest
 from django.contrib.auth import get_user_model
 
-from deteccao.models import ResultadoDeteccao
 from deteccao.services.estatistica import processar_series
 from dominio.models import Agravo, Municipio
-from ingestao.models import CargaDeDados, RegistroSemanal
+from ingestao.models import RegistroSemanal
 
 SEGUNDA_INICIAL = date(2025, 1, 6)  # segunda-feira
-
-
-@pytest.fixture
-def banco_limpo(db):
-    """Zera as coleções lidas pelo dashboard para o teste ser determinístico."""
-    for modelo in (
-        ResultadoDeteccao, RegistroSemanal, CargaDeDados, Municipio, Agravo,
-    ):
-        modelo.objects.all().delete()
 
 
 @pytest.fixture

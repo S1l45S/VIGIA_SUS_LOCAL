@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+addopts = "--strict-markers -ra"
+xfail_strict = true
+markers = [
+    "integracao: usa MongoDB real (replica set)",
+    "propriedade: teste baseado em propriedades (hypothesis)",
+    "lento: orçamento de desempenho; fora do ciclo rápido",
+]
