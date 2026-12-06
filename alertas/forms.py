@@ -32,6 +32,7 @@ class FiltroAlertasForm(forms.Form):
         self.fields["agravo"].choices = [("", "Todos")] + list(agravos)
 
     def clean(self):
+        """Recusa período com data final anterior à inicial."""
         dados = super().clean()
         if dados.get("inicio") and dados.get("fim") and dados["inicio"] > dados["fim"]:
             self.add_error("fim", "A data final deve ser igual ou posterior à inicial.")
@@ -39,6 +40,12 @@ class FiltroAlertasForm(forms.Form):
 
 
 class AlterarSituacaoForm(forms.Form):
+    """Formulário de mudança de situação no detalhe do alerta.
+
+    As opções de ``nova_situacao`` são só as transições permitidas a partir do estado
+    atual do alerta. ``versao`` vai oculta na página e é conferida no envio para
+    detectar alteração feita por outra pessoa no meio do caminho.
+    """
     nova_situacao = forms.ChoiceField(label="Nova situação")
     versao = forms.IntegerField(widget=forms.HiddenInput, min_value=1)
     observacao = forms.CharField(

@@ -37,3 +37,5 @@ Thumbs.db
 # dados de ingestão
 data/brutos/
 data/processados/
+# MkDocs
+site/

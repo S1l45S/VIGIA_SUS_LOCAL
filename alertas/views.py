@@ -29,6 +29,11 @@ class PainelView(LoginRequiredMixin, View):
     por_pagina = 20
 
     def get(self, request):
+        """Lista os alertas filtrados, 20 por página.
+
+        Sem filtro, mostra os abertos e vigentes. Se algum filtro for inválido, o
+        formulário mostra o erro e a lista volta ao padrão.
+        """
         form = FiltroAlertasForm(
             request.GET or None,
             municipios=consulta.listar_municipios(),
@@ -54,9 +59,15 @@ class PainelView(LoginRequiredMixin, View):
 
 
 class DetalheView(LoginRequiredMixin, View):
+    """Detalhe do alerta, com a ficha do cálculo, o histórico e o formulário de situação."""
     http_method_names = ["get"]
 
     def get(self, request, pk):
+        """Mostra o alerta e o histórico, do mais recente para o mais antigo.
+
+        Raises:
+            Http404: o alerta não existe ou o identificador é inválido.
+        """
         alerta = _alerta_ou_404(pk)
         form = AlterarSituacaoForm(alerta=alerta)
         return render(request, "alertas/detalhe.html", {
@@ -73,6 +84,11 @@ class AlterarSituacaoView(LoginRequiredMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, pk):
+        """Registra a nova situação e volta para o detalhe (POST/redirect/GET).
+
+        Recusas de negócio (transição inválida, conflito de versão, alerta substituído)
+        viram mensagem para o gestor; nada é gravado nesses casos.
+        """
         alerta = _alerta_ou_404(pk)
         form = AlterarSituacaoForm(request.POST, alerta=alerta)
         if not form.is_valid():

@@ -9,7 +9,7 @@ COLUNAS_AGRAVOS = ("codigo", "nome")
 
 
 class ErroCatalogo(Exception):
-    pass
+    """O CSV de catálogo (municípios ou agravos) é inválido; a mensagem cita a linha."""
 
 
 def _ler(caminho, colunas):

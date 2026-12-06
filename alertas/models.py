@@ -21,14 +21,24 @@ class RegistroDeSituacao(EmbeddedModel):
 
     @property
     def rotulo(self) -> str:
+        """Texto da situação registrada nesta entrada do histórico."""
         return ROTULOS[Situacao(self.situacao)]
 
     @property
     def rotulo_anterior(self) -> str:
+        """Texto da situação anterior, ou vazio na entrada de emissão."""
         return ROTULOS[Situacao(self.situacao_anterior)] if self.situacao_anterior else ""
 
 
 class Alerta(models.Model):
+    """Alerta de anomalia de uma série (agravo × município) numa semana.
+
+    Guarda uma fotografia imutável do cálculo que o gerou, a situação atual, o
+    histórico de mudanças (somente acréscimo, RN03) e a versão usada no controle
+    otimista de concorrência (R08). Um reprocessamento com outros insumos não altera o
+    alerta: marca-o como ``substituido`` e cria um novo (TR-05). Só pode haver um alerta
+    vigente por série e semana (índice único parcial).
+    """
     # Série e semana (chave natural igual à de ResultadoDeteccao)
     agravo_codigo = models.CharField(max_length=30)
     agravo_nome = models.CharField(max_length=150)
@@ -82,17 +92,26 @@ class Alerta(models.Model):
 
     @property
     def rotulo_semana(self) -> str:
+        """Rótulo da semana epidemiológica, no formato ``SE nn/aaaa``."""
         return f"SE {self.semana_epi:02d}/{self.ano_epi}"
 
     @property
     def rotulo_situacao(self) -> str:
+        """Texto da situação atual para a interface."""
         return ROTULOS[Situacao(self.situacao)]
 
     @property
     def excedente(self) -> float:
+        """Quanto o valor observado passou do limite (observado − limite)."""
         return self.observado - self.limite
 
     def assinatura(self) -> tuple:
+        """Insumos do cálculo que identificam a mesma anomalia.
+
+        Dois alertas com a mesma assinatura vêm do mesmo cálculo; um reprocessamento
+        idêntico não gera alerta novo (RNF005). Os valores reais são arredondados em 6
+        casas para tolerar ruído de ponto flutuante.
+        """
         return (
             self.observado,
             round(self.media, 6),
@@ -103,6 +122,12 @@ class Alerta(models.Model):
         )
 
     def delete(self, *args, **kwargs):
+        """Recusa sempre: alerta nunca é excluído (RN03).
+
+        Raises:
+            PermissionError: em qualquer chamada. ``QuerySet.delete()`` não passa por
+                aqui; a proteção contra ele é não existir rota nem admin de exclusão.
+        """
         # RN03: o alerta nunca é excluído. QuerySet.delete() não passa por aqui; a
         # proteção contra ele é a ausência de rota/admin de exclusão.
         raise PermissionError("Alertas não podem ser excluídos (RN03).")

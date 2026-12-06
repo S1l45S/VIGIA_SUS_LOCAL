@@ -13,12 +13,17 @@ from enum import Enum
 
 
 class Situacao(str, Enum):
+    """Situação de um alerta na máquina de estados EST-01.
+
+    O valor é o que fica gravado no banco; ``rotulo`` é o texto mostrado ao gestor.
+    """
     NOVO = "novo"
     EM_INVESTIGACAO = "em_investigacao"
     ENCERRADO = "encerrado"
 
     @property
     def rotulo(self) -> str:
+        """Texto da situação para a interface (por exemplo, "Em investigação")."""
         return ROTULOS[self]
 
 
@@ -41,7 +46,7 @@ class ErroDeAlerta(Exception):
 
 
 class AlertaNaoEncontrado(ErroDeAlerta):
-    pass
+    """O alerta pedido não existe ou o identificador é inválido (UC-10)."""
 
 
 class UsuarioNaoAutenticado(ErroDeAlerta):
@@ -65,6 +70,18 @@ class AnomaliaInvalida(ErroDeAlerta):
 
 
 def transicoes_permitidas(situacao: str, *, substituido: bool = False) -> frozenset[Situacao]:
+    """Situações para as quais o alerta pode ir a partir de ``situacao``.
+
+    Args:
+        situacao: valor atual, como gravado no banco.
+        substituido: alerta substituído por reprocessamento é somente leitura.
+
+    Returns:
+        Conjunto vazio para alerta substituído ou encerrado; senão, os destinos de TR-02 a TR-04.
+
+    Raises:
+        ValueError: ``situacao`` não é uma situação conhecida.
+    """
     if substituido:
         return frozenset()
     return TRANSICOES[Situacao(situacao)]

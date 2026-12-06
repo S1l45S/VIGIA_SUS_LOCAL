@@ -7,10 +7,15 @@ from ingestao.services.catalogos import ErroCatalogo, ler_agravos, ler_municipio
 
 
 class Command(BaseCommand):
+    """``manage.py popular_catalogos``: cadastra ou atualiza municípios e agravos.
+
+    Idempotente: rodar de novo atualiza nomes e reativa os itens, sem duplicar.
+    """
 
     help = "Cadastra municípios e agravos a partir dos CSV de catálogo."
 
     def add_arguments(self, parser):
+        """Opções: ``--municipios`` e ``--agravos`` (caminhos dos CSVs)."""
 
         parser.add_argument(
             "--municipios",
@@ -24,6 +29,11 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        """Valida os dois catálogos e grava, ou recusa os dois.
+
+        Raises:
+            CommandError: arquivo inexistente ou catálogo inválido.
+        """
 
         for opcao in ("municipios", "agravos"):
             if not Path(options[opcao]).exists():

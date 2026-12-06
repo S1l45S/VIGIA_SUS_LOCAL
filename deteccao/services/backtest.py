@@ -54,6 +54,20 @@ def _bloco(alertas, falsos, normais):
 
 
 def executar_backtest(registros, surtos, janela=8):
+    """Roda o detector sobre a base sintética e mede o resultado contra os surtos injetados.
+
+    Args:
+        registros: linhas da base sintética (``ano``, ``semana_epidemiologica`` ISO e
+            ``contagem``).
+        surtos: linhas de ``surtos_injetados``, com ``semanas_afetadas`` no formato
+            ``AAAA-Www`` separado por ``;``.
+        janela: semanas de histórico do detector.
+
+    Returns:
+        Dicionário com a taxa de detecção (em qualquer semana e nas 2 primeiras), os
+            falsos positivos (geral, por agravo e por faixa de média), os surtos não
+            detectados e ``atende_obj02``, que compara com as metas do OBJ02.
+    """
     detector = [
         {
             "agravo_codigo": r["agravo_codigo"],
@@ -133,6 +147,16 @@ def executar_backtest(registros, surtos, janela=8):
 
 
 def relatorio_markdown(m, meta, nomes_agravos):
+    """Monta o relatório do backtest em Markdown.
+
+    Args:
+        m: resultado de :func:`executar_backtest`.
+        meta: metadados da base sintética (semente, registros, municípios...).
+        nomes_agravos: ``{código: nome}`` para as tabelas.
+
+    Returns:
+        O texto do relatório.
+    """
     g = m["geral"]
     detectados = m["surtos"] - len(m["surtos_nao_detectados"])
     ok_det = "atende" if m["deteccao_qualquer_semana"] >= META_DETECCAO else "NÃO atende"
