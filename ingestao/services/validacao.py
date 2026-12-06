@@ -22,10 +22,22 @@ COLUNAS_PROIBIDAS = {
 
 
 class ErroEsquemaCSV(Exception):
-    pass
+    """O cabeçalho do CSV viola o contrato: coluna proibida, ausente ou duplicada."""
 
 
 def validar_estrutura(arquivo):
+    """Confere o cabeçalho do CSV e devolve o leitor de linhas.
+
+    Args:
+        arquivo: arquivo de texto aberto; é relido do início.
+
+    Returns:
+        ``csv.DictReader`` posicionado na primeira linha de dados.
+
+    Raises:
+        ErroEsquemaCSV: há coluna de dado pessoal (LGPD), falta coluna obrigatória ou
+            há cabeçalho repetido.
+    """
 
     arquivo.seek(0)
 
@@ -56,6 +68,19 @@ def validar_estrutura(arquivo):
 
 
 def validar_registro(linha):
+    """Valida uma linha do CSV e converte para o registro semanal.
+
+    Args:
+        linha: dicionário de uma linha do ``csv.DictReader``.
+
+    Returns:
+        Códigos sem espaços, ``semana_inicio`` (a segunda-feira da semana ISO
+            informada), ``semana_ord``, ano, semana e quantidade.
+
+    Raises:
+        ValueError: código vazio, número inválido, ano fora de 2000–2100, semana fora
+            de 1–53 ou contagem negativa.
+    """
 
     agravo = linha["agravo_codigo"].strip()
     municipio = linha["municipio_codigo"].strip()

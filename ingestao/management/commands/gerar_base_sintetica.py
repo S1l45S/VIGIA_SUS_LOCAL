@@ -32,12 +32,17 @@ def _resolver_municipios(codigos):
 
 
 class Command(BaseCommand):
+    """``manage.py gerar_base_sintetica``: grava a base sintética, os surtos e os catálogos.
+
+    A mesma semente gera os mesmos arquivos byte a byte (RNF005).
+    """
     help = (
         "Gera a base sintética rotulada (dengue, zika, chikungunya, leishmaniose e sífilis "
         "congênita) com surtos injetados. Mesma semente, mesmos arquivos (RNF005)."
     )
 
     def add_arguments(self, parser):
+        """Opções: ``--semente``, ``--inicio``, ``--semanas``, ``--saida`` e ``--municipios``."""
         parser.add_argument("--semente", type=int, default=gerador.SEMENTE_PADRAO)
         parser.add_argument("--inicio", default="2024-W42",
                             help="Primeira semana ISO (AAAA-Www). Padrão: 2024-W42.")
@@ -48,6 +53,12 @@ class Command(BaseCommand):
                                  "Padrão: os 20 do gerador. Só Aracaju: --municipios 2800308.")
 
     def handle(self, *args, **opts):
+        """Gera a base e grava os arquivos na pasta de saída.
+
+        Raises:
+            CommandError: menos de 22 semanas, semana inicial inválida ou município fora
+                do gerador.
+        """
         if opts["semanas"] < gerador.HISTORICO_MINIMO + 10:
             raise CommandError("Use ao menos 22 semanas para haver histórico e surtos.")
         municipios = _resolver_municipios(opts["municipios"])

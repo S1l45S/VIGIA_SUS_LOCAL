@@ -9,7 +9,14 @@ O ``atomic()`` do backend é outra coisa: abre uma transação real do MongoDB q
 servidor roda em replica set. É ele que a ingestão usa para o "tudo ou nada".
 """
 
+import importlib.util
+
 import pytest
+
+# A suíte E2E precisa do Playwright (requirements-e2e.txt). Sem ele, a pasta nem é
+# coletada, para o ciclo padrão e a CI principal não dependerem do navegador.
+if importlib.util.find_spec("playwright") is None:
+    collect_ignore = ["e2e"]
 
 
 @pytest.fixture
@@ -19,8 +26,9 @@ def banco_limpo(db):
 
 
 def pytest_collection_modifyitems(config, items):
-    """Testes ``lento`` só rodam quando pedidos: ``pytest -m lento``."""
-    if "lento" in (config.getoption("markexpr") or ""):
+    """Testes ``lento`` só rodam quando a expressão ``-m`` cita ``lento``."""
+    expressao = config.getoption("markexpr") or ""
+    if "lento" in expressao and "not lento" not in expressao:
         return
     pular = pytest.mark.skip(reason="orçamento de desempenho; rode com -m lento")
     for item in items:

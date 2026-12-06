@@ -4,9 +4,15 @@ from alertas.integracao import sincronizar_alertas
 
 
 class Command(BaseCommand):
+    """``manage.py gerar_alertas``: emite alertas dos resultados de detecção já gravados.
+
+    Idempotente: rodar de novo não duplica alertas. Lista os alertas abertos cuja
+    semana deixou de ser anomalia, sem alterá-los.
+    """
     help = "Emite alertas a partir dos resultados de detecção já gravados (idempotente)."
 
     def handle(self, *args, **options):
+        """Sincroniza os alertas com os resultados gravados e imprime o resumo."""
         r = sincronizar_alertas()
         self.stdout.write(self.style.SUCCESS(
             f"Alertas criados: {len(r.criados)} (substituíram {len(r.substituidos)}); "

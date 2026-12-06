@@ -119,6 +119,18 @@ class FonteSinan:
         self._baixar = baixar
 
     def obter(self, *, agravo_codigo: str, anos: Sequence[int]) -> Notificacoes:
+        """Baixa cada ano, normaliza e junta as notificações.
+
+        Args:
+            agravo_codigo: código CID do agravo (prefixo aceito, como ``A92`` para ``A920``).
+            anos: anos a baixar.
+
+        Returns:
+            As notificações de todos os anos, com linhas lidas e descartes somados.
+
+        Raises:
+            ValueError: nenhum ano informado.
+        """
         tabelas = []
         brutos = []
         linhas_lidas = 0

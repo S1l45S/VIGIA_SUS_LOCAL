@@ -25,6 +25,13 @@ CALENDARIO_DO_CSV = (
 
 @dataclass
 class ResultadoAgregacao:
+    """Resultado de :func:`agregar_semanal`.
+
+    Attributes:
+        tabela: uma linha por município e semana, nas colunas do CSV de ingestão.
+        notificacoes_contadas: soma das contagens da tabela.
+        descartes: notificações descartadas, por motivo.
+    """
     tabela: pd.DataFrame
     notificacoes_contadas: int
     descartes: dict
