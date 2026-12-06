@@ -1,0 +1,3 @@
+# Documentação (MkDocs). Separado: a aplicação não precisa disto.
+mkdocs==1.6.1
+mkdocs-material==9.8.2

@@ -1,0 +1,65 @@
+site_name: VigiaSUS Local
+site_description: Apoio à vigilância epidemiológica municipal — detecção de anomalias em agravos de notificação compulsória.
+repo_url: https://github.com/S1l45S/VIGIA_SUS_LOCAL
+repo_name: S1l45S/VIGIA_SUS_LOCAL
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+
+theme:
+  name: material
+  language: pt-BR
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      toggle:
+        icon: material/weather-night
+        name: Modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+
+plugins:
+  - search:
+      lang: pt
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+nav:
+  - Início: index.md
+  - Arquitetura:
+      - Modelo de dados: arquitetura/modelo-dados.md
+  - Ingestão:
+      - Contrato de CSV: ingestao/contrato-csv.md
+      - Base sintética: base_sintetica/LEIAME.md
+      - Backtest (semente 42): base_sintetica/relatorio_backtest_s42.md
+  - Detecção:
+      - Módulo de estatística: deteccao/estatistica.md
+  - Dashboard:
+      - Tendências temporais: dashboard/README.md
+  - Testes:
+      - Spec unitários e integração: testes/spec-testes.md
+      - Spec E2E (Playwright): testes/spec-e2e-playwright.md
+      - Checklist: testes/checklist.md
