@@ -27,6 +27,14 @@ FILTRO_TODOS = "todos"
 
 @dataclass
 class ResultadoEmissao:
+    """Resumo de uma emissão de alertas em lote.
+
+    Attributes:
+        criados: alertas novos, inclusive os que substituíram outro.
+        substituidos: ids dos alertas antigos que foram substituídos.
+        inalterados: alertas vigentes que o reprocessamento manteve.
+        obsoletos: vigentes cuja semana deixou de ser anomalia (mantidos para revisão).
+    """
     criados: list = field(default_factory=list)
     substituidos: list = field(default_factory=list)  # ids dos alertas antigos
     inalterados: list = field(default_factory=list)
@@ -34,6 +42,7 @@ class ResultadoEmissao:
 
     @property
     def total_criados(self):
+        """Quantidade de alertas criados nesta emissão."""
         return len(self.criados)
 
 
@@ -133,6 +142,15 @@ def emitir_alerta(a: AnomaliaDetectada) -> tuple[Alerta, str]:
 
 
 def emitir_alertas(anomalias) -> ResultadoEmissao:
+    """Emite um alerta para cada anomalia, com :func:`emitir_alerta`.
+
+    Args:
+        anomalias: iterável de ``AnomaliaDetectada``.
+
+    Returns:
+        O resumo da emissão. ``obsoletos`` fica vazio aqui; quem o preenche é
+            ``alertas.integracao.sincronizar_alertas``.
+    """
     res = ResultadoEmissao()
     for a in anomalias:
         alerta, status = emitir_alerta(a)
@@ -148,6 +166,11 @@ def emitir_alertas(anomalias) -> ResultadoEmissao:
 
 # ------------------------------------------------------------------ consulta
 def obter_alerta(pk) -> Alerta:
+    """Busca um alerta pelo identificador.
+
+    Raises:
+        AlertaNaoEncontrado: o alerta não existe ou ``pk`` não é um ObjectId válido.
+    """
     try:
         return Alerta.objects.get(pk=pk)
     except (Alerta.DoesNotExist, ValidationError, ValueError, TypeError) as exc:
@@ -184,6 +207,10 @@ def listar_alertas(
 
 
 def contadores() -> dict:
+    """Quantidade de alertas vigentes em cada situação, para os indicadores do painel.
+
+    Ignora os filtros do painel e os alertas substituídos.
+    """
     vig = Alerta.objects.filter(substituido=False)
     return {s.value: vig.filter(situacao=s.value).count() for s in Situacao}
 

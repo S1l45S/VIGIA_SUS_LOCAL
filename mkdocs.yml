@@ -41,6 +41,8 @@ plugins:
           paths: [.]
           options:
             docstring_style: google
+            docstring_options:
+              warn_missing_types: false
             show_source: true
             show_if_no_docstring: true
             members_order: source

@@ -8,6 +8,11 @@ from ingestao.services.preparacao import preparar_csv
 
 
 class Command(BaseCommand):
+    """``manage.py baixar_sinan``: gera o CSV de ingestão a partir do SINAN.
+
+    Baixa as notificações pelo PySUS, agrega por semana e grava o CSV e o
+    ``.meta.json``. Não grava nada no banco.
+    """
 
     help = (
         "Baixa notificações do SINAN, agrega por semana epidemiológica e "
@@ -15,6 +20,7 @@ class Command(BaseCommand):
     )
 
     def add_arguments(self, parser):
+        """Opções de doença, agravo, anos, período, recorte territorial e saída."""
 
         parser.add_argument("--doenca", required=True,
                             help="Código da doença no PySUS, por exemplo DENG.")
@@ -34,6 +40,12 @@ class Command(BaseCommand):
         parser.add_argument("--saida", required=True, help="Caminho do CSV.")
 
     def handle(self, *args, **options):
+        """Monta o recorte a partir do catálogo, prepara o CSV e imprime o resumo.
+
+        Raises:
+            CommandError: semana em formato inválido, agravo ou municípios fora do
+                catálogo, ou falha ao preparar a carga.
+        """
 
         try:
             inicio = ano_semana_de_texto(options["inicio"])

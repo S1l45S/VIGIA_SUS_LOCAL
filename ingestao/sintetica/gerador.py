@@ -29,6 +29,10 @@ PISO_INCREMENTO_PICO = 4.0  # casos/semana adicionados no pico, mesmo em municí
 
 @dataclass(frozen=True)
 class PerfilAgravo:
+    """Parâmetros que geram a série de um agravo.
+
+    Os valores são ilustrativos e não representam a epidemiologia real (R20).
+    """
     codigo: str
     nome: str
     nivel_aracaju: float      # casos/semana esperados na capital (ilustrativo)
@@ -116,6 +120,13 @@ def _poisson(rng, lam: float) -> int:
 # ---------------------------------------------------------------------- geração
 @dataclass
 class BaseSintetica:
+    """Base sintética gerada.
+
+    Attributes:
+        registros: linhas nas ``COLUNAS_BASE``.
+        surtos: surtos injetados nas ``COLUNAS_SURTOS`` (a verdade-terreno).
+        meta: parâmetros da geração, para reproduzir a base.
+    """
     registros: list   # dicts nas COLUNAS_BASE
     surtos: list      # dicts nas COLUNAS_SURTOS
     meta: dict
@@ -182,6 +193,21 @@ def _planejar_surtos(perfil, municipio, lambdas, semente):
 
 def gerar_base(semente=SEMENTE_PADRAO, inicio=INICIO_PADRAO, semanas=SEMANAS_PADRAO,
                perfis=PERFIS, municipios=MUNICIPIOS) -> BaseSintetica:
+    """Gera a base sintética com surtos injetados.
+
+    A mesma combinação de argumentos produz sempre os mesmos dados, em qualquer
+    máquina e processo (RNF005).
+
+    Args:
+        semente: semente do gerador.
+        inicio: segunda-feira da primeira semana.
+        semanas: quantidade de semanas.
+        perfis: agravos a gerar.
+        municipios: tuplas ``(codigo_ibge, nome, peso)``.
+
+    Returns:
+        Registros, surtos e metadados.
+    """
     datas = _semanas(inicio, semanas)
     registros, surtos_saida, contador = [], [], 0
     for perfil in perfis:
@@ -248,10 +274,16 @@ def serializar(base: BaseSintetica) -> dict:
 
 
 def sha256(texto: str) -> str:
+    """SHA-256 do texto codificado em UTF-8, em hexadecimal."""
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
 def catalogos_texto(perfis=PERFIS, municipios=MUNICIPIOS) -> dict:
+    """CSVs de catálogo (municípios e agravos) coerentes com a base gerada.
+
+    Returns:
+        ``{"municipios": texto, "agravos": texto}``.
+    """
     mun = _csv_texto(("codigo_ibge", "nome", "uf"),
                      [{"codigo_ibge": c, "nome": n, "uf": "SE"} for c, n, _ in municipios])
     agr = _csv_texto(("codigo", "nome"), [{"codigo": p.codigo, "nome": p.nome} for p in perfis])
