@@ -27,6 +27,7 @@ class FiltroSerieForm(forms.Form):
         self.fields["agravo"].choices = list(agravos)
 
     def clean(self):
+        """Recusa período com data final anterior à inicial."""
         dados = super().clean()
         inicio, fim = dados.get("inicio"), dados.get("fim")
         if inicio and fim and inicio > fim:

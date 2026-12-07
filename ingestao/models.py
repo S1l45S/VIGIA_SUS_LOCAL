@@ -2,6 +2,12 @@ from django.db import models
 
 
 class CargaDeDados(models.Model):
+    """Uma execução de importação de CSV e o resultado dela.
+
+    ``status`` é ``ACEITA`` quando tudo foi gravado ou ``REJEITADA`` quando nada foi
+    (``motivo_rejeicao`` explica). Os contadores registram as linhas lidas, válidas e
+    rejeitadas, e o período coberto pelos dados válidos.
+    """
 
     STATUS_CHOICES = [
         ("PROCESSANDO", "Processando"),
@@ -61,6 +67,11 @@ class CargaDeDados(models.Model):
         return f"Carga {self.pk} - {self.status}"
 
 class RegistroSemanal(models.Model):
+    """Notificações de um agravo num município numa semana.
+
+    É a entrada do detector. Há no máximo um registro por série e semana; uma carga
+    nova sobrescreve a quantidade e registra a carga de origem em ``carga_id``.
+    """
 
     agravo_codigo = models.CharField(
         max_length=30

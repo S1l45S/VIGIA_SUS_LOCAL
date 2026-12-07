@@ -99,3 +99,63 @@ def test_texto_aaaass_so_aceita_digitos_ascii():
 def test_ano_zero_em_texto_da_erro_de_formato():
     with pytest.raises(ValueError):
         ano_semana_de_texto("000001")
+
+
+# ================================================================ fase 4
+# ------------------------------------------------------------------ CAL-08
+@pytest.mark.xfail(
+    raises=(AssertionError, OverflowError),
+    reason=(
+        "BUG-CAL-08: 9999-12-31 dá o ValueError do datetime e 0001-01-01 dá OverflowError, "
+        "em vez do erro do módulo"
+    ),
+)
+@pytest.mark.parametrize("data", [date(9999, 12, 31), date(1, 1, 1)])
+def test_datas_extremas_dao_o_erro_do_modulo(data):
+    with pytest.raises(ValueError) as erro:
+        semana_da_data(data)
+
+    assert "Data fora do intervalo suportado" in str(erro.value)
+
+
+# ------------------------------------------------------------------ CAL-09
+@pytest.mark.xfail(
+    raises=TypeError,
+    reason="BUG-CAL-09: datetime dá TypeError ao comparar com date",
+)
+def test_datetime_e_aceito_ou_recusado_com_mensagem():
+    from datetime import datetime
+
+    try:
+        resultado = semana_da_data(datetime(2025, 3, 5, 14, 0))
+    except ValueError:
+        return  # recusar com mensagem clara também é aceitável
+
+    assert resultado == semana_da_data(date(2025, 3, 5))
+
+
+# ------------------------------------------------------------------ CAL-10
+@pytest.mark.xfail(
+    raises=pytest.fail.Exception,
+    reason="BUG-CAL-10: com_dv aceita dígitos não ASCII e devolve um código misto",
+)
+def test_com_dv_recusa_digitos_nao_ascii():
+    from ingestao.services.ibge import com_dv
+
+    with pytest.raises(ValueError):
+        com_dv("٢٨٠٠٣٠")
+
+
+# ------------------------------------------------------------------ CAL-11
+def test_todo_municipio_do_catalogo_passa_no_digito_verificador():
+    import csv
+    from pathlib import Path
+
+    from ingestao.services.ibge import com_dv
+
+    catalogo = Path(__file__).resolve().parents[2] / "data" / "catalogos" / "municipios_se.csv"
+    with catalogo.open(encoding="utf-8") as arquivo:
+        codigos = [linha["codigo_ibge"] for linha in csv.DictReader(arquivo)]
+
+    assert codigos
+    assert [com_dv(c) for c in codigos] == codigos

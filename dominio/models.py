@@ -2,6 +2,10 @@ from django.db import models
 
 
 class Municipio(models.Model):
+    """Município do catálogo, identificado pelo código IBGE de 7 dígitos.
+
+    Município inativo deixa de aceitar cargas e de aparecer nos filtros.
+    """
 
     codigo_ibge = models.CharField(
         max_length=7,
@@ -27,6 +31,10 @@ class Municipio(models.Model):
         return self.nome
 
 class Agravo(models.Model):
+    """Agravo de notificação do catálogo, identificado pelo código do SINAN (CID).
+
+    Agravo inativo deixa de aceitar cargas e de aparecer nos filtros.
+    """
 
     codigo = models.CharField(
         max_length=30,

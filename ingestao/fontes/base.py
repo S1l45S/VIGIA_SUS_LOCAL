@@ -23,6 +23,16 @@ class ErroContratoFonte(Exception):
 
 @dataclass
 class Notificacoes:
+    """Notificações devolvidas por uma fonte, já na tabela canônica.
+
+    Attributes:
+        fonte: nome da fonte.
+        tipo_semana: como a fonte define a semana (por exemplo, semana epidemiológica).
+        tabela: uma linha por notificação, nas ``COLUNAS_NOTIFICACOES``.
+        linhas_lidas: linhas lidas da origem, antes dos descartes.
+        descartes: linhas descartadas, por motivo.
+        arquivos_brutos: arquivos baixados, para os metadados.
+    """
     fonte: str
     tipo_semana: str
     tabela: pd.DataFrame
@@ -36,7 +46,9 @@ class FonteDeNotificacoes(Protocol):
 
     def obter(
         self, *, agravo_codigo: str, anos: Sequence[int]
-    ) -> Notificacoes: ...
+    ) -> Notificacoes:
+        """Devolve as notificações do agravo nos anos pedidos."""
+        ...
 
 
 def verificar_notificacoes(notificacoes):
