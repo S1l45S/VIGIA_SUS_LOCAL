@@ -15,5 +15,3 @@
 .ficha th, .ficha td, .historico th, .historico td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--borda); }
 .form-situacao { display: grid; gap: .75rem; max-width: 480px; }
 .form-situacao textarea { font: inherit; padding: .45rem .5rem; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
-.nav { display: flex; gap: 1rem; }
-.nav a { color: var(--primaria); }

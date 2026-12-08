@@ -2,6 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 
 from alertas.contratos import AnomaliaDetectada
 from deteccao.services.estatistica import processar_series
@@ -13,12 +14,38 @@ SEGUNDA_INICIAL = date(2025, 1, 6)  # segunda-feira
 
 @pytest.fixture
 def gestor(db):
-    return get_user_model().objects.create_user(username="gestor1", password="senha-de-teste-123")
+    usuario = get_user_model().objects.create_user(
+        username="gestor1", password="senha-de-teste-123"
+    )
+    grupo, _ = Group.objects.get_or_create(name="perfil_gestor")
+    usuario.groups.add(grupo)
+    return usuario
 
 
 @pytest.fixture
 def outro_gestor(db):
-    return get_user_model().objects.create_user(username="gestor2", password="senha-de-teste-123")
+    usuario = get_user_model().objects.create_user(
+        username="gestor2", password="senha-de-teste-123"
+    )
+    grupo, _ = Group.objects.get_or_create(name="perfil_gestor")
+    usuario.groups.add(grupo)
+    return usuario
+
+
+@pytest.fixture
+def operador(db):
+    usuario = get_user_model().objects.create_user(
+        username="operador1", password="senha-de-teste-123"
+    )
+    grupo, _ = Group.objects.get_or_create(name="perfil_operador")
+    usuario.groups.add(grupo)
+    return usuario
+
+
+@pytest.fixture
+def cliente_operador(client, operador):
+    client.force_login(operador)
+    return client
 
 
 @pytest.fixture

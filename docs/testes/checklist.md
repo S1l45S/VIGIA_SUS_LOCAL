@@ -151,7 +151,7 @@ Suíte atual: 493 passando, 73 xfail, 0 XPASS, 1 pulado (o `lento`, que só roda
 - [x] **T04-06** [G] `motivo_rejeicao` com `<script>` e `origem` com `"><img onerror>` — passa · `ingestao/tests/test_comandos_quebra.py`
 - [x] **T04-07** [G] `status` fora das opções — passa · `ingestao/tests/test_comandos_quebra.py`
 - [x] **T04-08** [G] `HEAD`, `PUT`, `DELETE` e `OPTIONS` na rota — passa para PUT/DELETE/OPTIONS; HEAD dá 405 e ficou como xfail · `ingestao/tests/test_comandos_quebra.py`
-- [ ] **T04-09** [D] Usuário autenticado sem `is_staff` — aguarda decisão da equipe
+- [x] **T04-09** [B] Usuário sem `is_staff` autentica; perfis demo limitados a Gestor e Operador
 
 ## Unitários e integração — `alertas`
 
@@ -216,12 +216,12 @@ Suíte atual: 493 passando, 73 xfail, 0 XPASS, 1 pulado (o `lento`, que só roda
 
 ## E2E — Autenticação e sessão
 
-- [x] **E2E-AUT-01** [B] Gestor sem `is_staff` faz login pela tela — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-01** [B] Gestor sem `is_staff` faz login pela tela própria · `e2e/test_autenticacao.py`
 - [x] **E2E-AUT-02** [G] Usuário staff faz login a partir de `/alertas/?situacao=todos&municipio=2800308` — passa · `e2e/test_autenticacao.py`
-- [x] **E2E-AUT-03** [B] Login sem `next` (acesso direto a `/admin/login/`) — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-03** [B] Login sem `next` (acesso direto a `/login/`) · `e2e/test_autenticacao.py`
 - [x] **E2E-AUT-04** [B] Sessão expira (cookie `sessionid` apagado) com o detalhe do alerta aberto; o gestor envia "Registrar situação" — xfail (bug registrado) · `e2e/test_autenticacao.py`
 - [x] **E2E-AUT-05** [B] Cookie `csrftoken` apagado antes do POST — xfail (bug registrado) · `e2e/test_autenticacao.py`
-- [x] **E2E-AUT-06** [B] Procurar como sair da aplicação — xfail (bug registrado) · `e2e/test_autenticacao.py`
+- [x] **E2E-AUT-06** [B] Sair e confirmar que a sessão não revela telas protegidas · `e2e/test_autenticacao.py`
 - [x] **E2E-AUT-07** [G] Usuário desativado no admin enquanto a sessão dele está aberta; ele recarrega o painel — passa · `e2e/test_autenticacao.py`
 - [x] **E2E-AUT-08** [G] Anônimo acessa cada rota da navegação e `/` — passa · `e2e/test_autenticacao.py`
 

@@ -20,11 +20,8 @@ from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 from django.views.generic import RedirectView
 
-from admin.login import views as admin_views
-
 urlpatterns = [
-    path("cadastro/", admin_views.cadastro_usuario, name="cadastro"),
-    path("login/", admin_views.login_usuario, name="login"),
+    path("login/", include("admin.login.urls")),
     path("sair/", LogoutView.as_view(next_page="login"), name="logout"),
     path("admin/", admin.site.urls),
     path("dashboard/", include("dashboard.urls")),

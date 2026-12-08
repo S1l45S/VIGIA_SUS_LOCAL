@@ -25,6 +25,31 @@ def test_painel_exibe_campos_do_alerta(cliente_logado, banco_limpo, anomalia):
         assert esperado in html
 
 
+def test_operador_acessa_dashboard_e_status_de_cargas(cliente_operador, banco_limpo):
+    dashboard = cliente_operador.get(reverse("dashboard:painel"))
+    assert dashboard.status_code == 200
+    assert reverse("alertas:painel") not in dashboard.content.decode()
+    assert cliente_operador.get(reverse("ingestao:status_cargas")).status_code == 200
+
+
+def test_operador_nao_acessa_alertas_nem_altera_situacao(
+    cliente_operador, banco_limpo, anomalia
+):
+    alerta, _ = emitir_alerta(anomalia())
+
+    assert cliente_operador.get(reverse("alertas:painel")).status_code == 403
+    assert cliente_operador.get(
+        reverse("alertas:detalhe", args=[alerta.pk])
+    ).status_code == 403
+    assert cliente_operador.post(
+        reverse("alertas:alterar_situacao", args=[alerta.pk]),
+        {"nova_situacao": "em_investigacao", "versao": 1},
+    ).status_code == 403
+
+    alerta.refresh_from_db()
+    assert alerta.situacao == "novo" and len(alerta.historico) == 1
+
+
 def test_painel_filtra_por_municipio_e_agravo(cliente_logado, criar_serie, anomalia):
     criar_serie([1] * 3)  # catálogo de Dengue (A90) e Aracaju
     criar_serie([1] * 3, agravo=("B01", "Varicela"))  # o filtro só aceita agravos do catálogo

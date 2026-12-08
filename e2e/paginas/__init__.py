@@ -13,14 +13,14 @@ class Login:
         self.page, self.url = page, url
 
     def abrir(self, proximo=None):
-        caminho = "/admin/login/" + (f"?next={proximo}" if proximo else "")
+        caminho = "/login/" + (f"?next={proximo}" if proximo else "")
         self.page.goto(self.url(caminho))
         return self
 
     def entrar(self, usuario, senha):
-        self.page.get_by_label("Username").fill(usuario)
-        self.page.get_by_label("Password").fill(senha)
-        self.page.get_by_role("button", name="Log in").click()
+        self.page.get_by_label("Nome de usuário").fill(usuario)
+        self.page.get_by_label("Senha").fill(senha)
+        self.page.get_by_role("button", name="Entrar").click()
 
 
 class Dashboard:

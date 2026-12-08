@@ -54,6 +54,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "config.context_processors.acessos",
             ],
         },
     },
@@ -114,8 +115,7 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "admin" / "login"]
 
 # Autenticação
-# Provisório até a tela de login do PB06 (HU-26): usa o login do admin
-# (usuário com is_staff).
+# A tela de login própria aceita usuários autenticados sem exigir is_staff.
 LOGIN_URL = os.getenv("DJANGO_LOGIN_URL", "/login/")
 LOGIN_REDIRECT_URL = "dashboard:painel"
 

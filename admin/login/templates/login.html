@@ -1,24 +1,71 @@
 {% extends "dashboard/base.html" %}
+{% load static %}
 
 {% block titulo %}Entrar · VigiaSUS Local{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/login.css' %}">{% endblock %}
 
 {% block conteudo %}
-<section class="cadastro-pagina">
-    <h1>Entrar</h1>
-    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-    <form method="post">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ next }}">
-        <div class="campo">
-            <label for="id_username">Nome de usuário</label>
-            <input id="id_username" name="username" type="text" autocomplete="username" required>
+<section class="login-pagina" aria-label="Acesso ao VigiaSUS Local">
+    <div class="login-apresentacao">
+        <a class="login-marca" href="{% url 'login' %}" aria-label="VigiaSUS Local">
+            <img src="{% static 'img/vigiasus-simbolo.svg' %}" alt="" width="56" height="56">
+            <span>
+                <strong>Vigia<span>SUS</span></strong>
+                <small>Vigilância em saúde</small>
+            </span>
+        </a>
+
+        <div class="login-introducao">
+            <p class="login-sobretitulo">VIGILÂNCIA EPIDEMIOLÓGICA</p>
+            <h1>Informação que ajuda a cuidar.</h1>
+            <p>Acompanhe indicadores e sinais epidemiológicos para apoiar decisões mais seguras na sua região.</p>
         </div>
-        <div class="campo">
-            <label for="id_password">Senha</label>
-            <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+
+        <img
+            class="login-ilustracao"
+            src="{% static 'img/vigiasus-vigilancia.svg' %}"
+            alt=""
+            width="600"
+            height="380"
+        >
+
+        <p class="login-rodape-apresentacao">
+            <span aria-hidden="true"></span>
+            Dados locais. Decisões com mais clareza.
+        </p>
+    </div>
+
+    <div class="login-acesso">
+        <div class="login-cabecalho">
+            <p class="login-sobretitulo">ACESSO SEGURO</p>
+            <h2>Bem-vindo de volta</h2>
+            <p>Entre com suas credenciais para acessar o painel.</p>
         </div>
-        <button type="submit">Entrar</button>
-        <a href="{% url 'cadastro' %}">Criar conta</a>
-    </form>
+
+        {% for message in messages %}
+        <p class="login-feedback {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+            {{ message }}
+        </p>
+        {% endfor %}
+
+        <form method="post" class="login-card">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="campo">
+                <label for="id_username">Nome de usuário</label>
+                <input id="id_username" name="username" type="text" autocomplete="username" required>
+            </div>
+            <div class="campo">
+                <label for="id_password">Senha</label>
+                <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit">Entrar</button>
+        </form>
+
+        <p class="login-nota">
+            <span aria-hidden="true">●</span>
+            Acesso restrito a profissionais autorizados.
+        </p>
+    </div>
 </section>
 {% endblock %}

@@ -4,7 +4,13 @@
 {% block titulo %}Tendências temporais · VigiaSUS Local{% endblock %}
 
 {% block conteudo %}
-<h1>Tendências temporais</h1>
+<section class="cabecalho-pagina">
+    <div>
+        <p class="sobretitulo">ANÁLISE DE SÉRIES TEMPORAIS</p>
+        <h1>Tendências temporais</h1>
+        <p class="texto-suave">Acompanhe notificações semanais e identifique sinais estatísticos para verificação.</p>
+    </div>
+</section>
 
 {% if sem_catalogo %}
 <p class="aviso" role="status">
@@ -57,7 +63,7 @@
     <li><span>Semanas no gráfico</span><strong>{{ serie.pontos|length }}</strong></li>
 </ul>
 
-{% if serie.semanas_em_anomalia %}
+{% if serie.semanas_em_anomalia and pode_acessar_alertas %}
 <p>
     <a href="{% url 'alertas:painel' %}?municipio={{ serie.municipio_codigo|urlencode }}&amp;agravo={{ serie.agravo_codigo|urlencode }}&amp;situacao=todos">
         Ver os alertas desta série ›

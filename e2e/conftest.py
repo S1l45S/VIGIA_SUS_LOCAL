@@ -21,6 +21,7 @@ from datetime import date, timedelta
 import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import Client
 
 from dominio.models import Agravo, Municipio
@@ -100,13 +101,21 @@ def _guarda_de_erros(request):
 @pytest.fixture
 def gestor(banco):
     """Gestor comum, sem ``is_staff``: como deve ser em produção."""
-    return get_user_model().objects.create_user(username="gestora", password=SENHA)
+    usuario = get_user_model().objects.create_user(username="gestora", password=SENHA)
+    grupo, _ = Group.objects.get_or_create(name="perfil_gestor")
+    usuario.groups.add(grupo)
+    return usuario
 
 
 @pytest.fixture
 def staff(banco):
-    """Usuário que consegue passar pelo login do admin (E2E-AUT-01)."""
-    return get_user_model().objects.create_user(username="equipe", password=SENHA, is_staff=True)
+    """Conta com staff usada para comparar o login com usuários comuns."""
+    usuario = get_user_model().objects.create_user(
+        username="equipe", password=SENHA, is_staff=True
+    )
+    grupo, _ = Group.objects.get_or_create(name="perfil_gestor")
+    usuario.groups.add(grupo)
+    return usuario
 
 
 def _sessao_no_contexto(contexto, usuario, url):
