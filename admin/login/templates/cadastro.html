@@ -4,7 +4,7 @@
 {% block titulo %}Cadastro de usuário · VigiaSUS Local{% endblock %}
 
 {% block estilos %}
-<link rel="stylesheet" href="{% static 'dashboard/css/cadastro.css' %}">
+<link rel="stylesheet" href="{% static 'css/cadastro.css' %}">
 {% endblock %}
 
 {% block conteudo %}
@@ -17,8 +17,9 @@
                 Preencha os dados abaixo para solicitar ou criar uma conta de acesso ao VigiaSUS Local.
             </p>
         </div>
-        <span class="somente-leitura">Protótipo de front-end</span>
     </header>
+
+    {% if erro %}<div class="erro" role="alert">{{ erro }}</div>{% endif %}
 
     {% if enviado_sem_js %}
     <div class="aviso" role="status">
@@ -63,7 +64,7 @@
             <a href="{{ login_url }}" class="link-secundario">Ir para o login</a>
         </div>
     </div>
-    <form id="form-cadastro" method="POST" action="{% url 'cadastro' %}" class="cadastro-card">
+    <form action="{% url 'cadastro' %}" id="form-cadastro" method="POST"  class="cadastro-card">
         {% csrf_token %}
         <fieldset class="cadastro-secao">
             <legend>Dados do profissional</legend>
@@ -225,5 +226,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'dashboard/js/cadastro.js' %}"></script>
+<script src="{% static 'js/cadastro.js' %}"></script>
 {% endblock %}

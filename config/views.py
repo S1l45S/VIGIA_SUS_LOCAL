@@ -13,11 +13,10 @@ PERFIS_CADASTRO = [
 
 @require_http_methods(["GET", "POST"])
 def cadastro_usuario(request):
-    """Exibe o front-end da tela de cadastro de usuário (sem persistência no backend)."""
     contexto = {
         "perfis": PERFIS_CADASTRO,
         "login_url": settings.LOGIN_URL,
         "enviado_sem_js": request.method == "POST",
         "dados_post": request.POST if request.method == "POST" else {},
     }
-    return render(request, "dashboard/cadastro.html", contexto)
+    return render(request, "cadastro.html", contexto)
