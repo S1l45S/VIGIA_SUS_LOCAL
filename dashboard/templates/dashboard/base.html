@@ -5,28 +5,50 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
     <title>{% block titulo %}VigiaSUS Local{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
     {% block estilos %}{% endblock %}
 </head>
 
 <body>
-    <header class="topo">
-        <strong>VigiaSUS Local</strong>
-        {% if user.is_authenticated %}
-        <nav class="nav" aria-label="Principal">
-            <a href="{% url 'dashboard:painel' %}">Tendências</a>
-            <a href="{% url 'alertas:painel' %}">Alertas</a>
-            <a href="{% url 'ingestao:status_cargas' %}">Status de cargas</a>
-        </nav>
-        {% endif %}
-        {% if user.is_authenticated %}
-        <span class="topo-usuario">{{ user.get_username }}</span>
-        {% endif %}
-    </header>
-    <main class="conteudo">
-        {% block conteudo %}{% endblock %}
-    </main>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+    <div class="app-shell">
+        <aside class="barra-lateral" aria-label="Navegação do sistema">
+            <a class="marca" href="{% url 'dashboard:painel' %}" aria-label="VigiaSUS Local, página inicial">
+                <span class="marca-simbolo" aria-hidden="true">V</span>
+                <span><strong>VigiaSUS</strong><small>Vigilância local</small></span>
+            </a>
+            {% if user.is_authenticated %}
+            <p class="rotulo-nav">Módulos analíticos</p>
+            <nav class="nav" aria-label="Principal">
+                <a href="{% url 'dashboard:painel' %}"{% if request.resolver_match.namespace == "dashboard" %} class="ativo" aria-current="page"{% endif %}>
+                    <span class="nav-icone" aria-hidden="true">↗</span>Tendências
+                </a>
+                <a href="{% url 'alertas:painel' %}"{% if request.resolver_match.namespace == "alertas" %} class="ativo" aria-current="page"{% endif %}>
+                    <span class="nav-icone" aria-hidden="true">!</span>Alertas e surtos
+                </a>
+                <a href="{% url 'ingestao:status_cargas' %}"{% if request.resolver_match.namespace == "ingestao" %} class="ativo" aria-current="page"{% endif %}>
+                    <span class="nav-icone" aria-hidden="true">↓</span>Status de cargas
+                </a>
+            </nav>
+            <div class="lateral-rodape">
+                <span>Vigilância epidemiológica local</span>
+            </div>
+            {% endif %}
+        </aside>
+        <div class="area-principal">
+            <header class="topo">
+                <span class="topo-contexto">Painel de vigilância epidemiológica</span>
+                {% if user.is_authenticated %}
+                <span class="topo-usuario"><span class="avatar-usuario" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>{{ user.get_username }}</span>
+                {% endif %}
+            </header>
+            <main class="conteudo" id="conteudo-principal">
+                {% block conteudo %}{% endblock %}
+            </main>
+        </div>
+    </div>
     {% block scripts %}{% endblock %}
 </body>
 
