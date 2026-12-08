@@ -4,7 +4,13 @@
 {% block estilos %}<link rel="stylesheet" href="{% static 'alertas/css/alertas.css' %}">{% endblock %}
 
 {% block conteudo %}
-<h1>Alertas de anomalia</h1>
+<section class="cabecalho-pagina">
+    <div>
+        <p class="sobretitulo">MONITORAMENTO EPIDEMIOLÓGICO</p>
+        <h1>Alertas e anomalias</h1>
+        <p class="texto-suave">Acompanhe sinais estatísticos que precisam de verificação pelas equipes de vigilância.</p>
+    </div>
+</section>
 <p class="aviso">Sinal estatístico (média móvel de 8 semanas + 2σ) para verificação em campo. Não é diagnóstico nem confirmação de surto.</p>
 
 {% include "alertas/_mensagens.html" %}
