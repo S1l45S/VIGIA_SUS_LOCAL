@@ -21,7 +21,10 @@
         </nav>
         {% endif %}
         {% if user.is_authenticated %}
-        <span class="topo-usuario">{{ user.get_username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="form-sair">
+            {% csrf_token %}
+            <button class="topo-usuario" type="submit" aria-label="Sair da conta de {{ user.get_username }}">{{ user.get_username }} · Sair</button>
+        </form>
         {% endif %}
     </header>
     <main class="conteudo">

@@ -116,7 +116,7 @@ STATICFILES_DIRS = [BASE_DIR / "admin" / "login"]
 # Autenticação
 # Provisório até a tela de login do PB06 (HU-26): usa o login do admin
 # (usuário com is_staff).
-LOGIN_URL = os.getenv("DJANGO_LOGIN_URL", "/admin/login/")
+LOGIN_URL = os.getenv("DJANGO_LOGIN_URL", "/login/")
 LOGIN_REDIRECT_URL = "dashboard:painel"
 
 # Alertas (PB04): emitir alerta só para anomalias das N semanas mais recentes de cada

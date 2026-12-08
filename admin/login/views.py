@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.models import Group
 from django.contrib.auth import authenticate, get_user_model, login as auth_login
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -18,7 +19,7 @@ PERFIS_CADASTRO = [
 def cadastro_usuario(request):
     contexto = {
         "perfis": PERFIS_CADASTRO,
-        "login_url": "/admin/login/entrar/",
+        "login_url": "/login/",
         "dados_post": request.POST if request.method == "POST" else {},
     }
     if request.method == "POST":
@@ -26,6 +27,7 @@ def cadastro_usuario(request):
         email = request.POST.get("email", "").strip()
         password = request.POST.get("password", "")
         password_confirm = request.POST.get("password_confirm", "")
+        perfil = request.POST.get("perfil", "")
         aceite_termos = request.POST.get("aceite_termos")
 
         if len(username) < 3:
@@ -36,6 +38,8 @@ def cadastro_usuario(request):
             contexto["erro"] = "As senhas não coincidem."
         elif not aceite_termos:
             contexto["erro"] = "É necessário aceitar os termos."
+        elif perfil not in dict(PERFIS_CADASTRO):
+            contexto["erro"] = "Selecione um perfil válido."
         else:
             user_model = get_user_model()
             try:
@@ -49,11 +53,13 @@ def cadastro_usuario(request):
             elif user_model.objects.filter(email__iexact=email).exists():
                 contexto["erro"] = "Esse e-mail já está cadastrado."
             else:
-                user_model.objects.create_user(
+                usuario = user_model.objects.create_user(
                     username=username,
                     email=email,
                     password=password,
                 )
+                grupo, _ = Group.objects.get_or_create(name=f"perfil_{perfil}")
+                usuario.groups.add(grupo)
                 messages.success(request, "Conta criada. Entre com seu usuário e senha.")
                 return redirect("login")
 

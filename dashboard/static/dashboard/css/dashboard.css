@@ -2,6 +2,7 @@
     --fundo: #f6f7f9;
     --superficie: #ffffff;
     --texto: #1f2937;
+    --texto-branco : #ffffffff;
     --suave: #6b7280;
     --borda: #d8dce2;
     --primaria: #2f6db0;
@@ -48,8 +49,16 @@ body {
 }
 
 .topo-usuario {
-    color: var(--suave);
+    color: var(--texto-branco);
     font-size: .9rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+}
+
+.form-sair {
+    margin: 0;
 }
 
 .conteudo {
