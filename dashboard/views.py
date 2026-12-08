@@ -65,6 +65,7 @@ def painel(request):
             periodo_fim=fim,
             dados_grafico=None if serie.vazia else serie.para_grafico(),
         )
-
+def cadastro(Request):
+    
     contexto["tempo_consulta_ms"] = round((perf_counter() - inicio_medicao) * 1000)
     return render(request, "dashboard/painel.html", contexto)

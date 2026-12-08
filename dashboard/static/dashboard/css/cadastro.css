@@ -1,0 +1,258 @@
+/* Complementa dashboard.css usando as mesmas variáveis de tema. */
+
+[hidden] {
+    display: none !important;
+}
+
+.cadastro-pagina {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.cadastro-cabecalho {
+    margin-bottom: 1rem;
+}
+
+.cadastro-cabecalho p:last-child {
+    margin: 0;
+}
+
+.cadastro-card {
+    padding: 1.25rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    display: grid;
+    gap: 1.25rem;
+}
+
+.cadastro-secao {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: .85rem;
+}
+
+.cadastro-secao legend {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: .45rem;
+    padding: 0;
+    color: var(--texto);
+}
+
+.cadastro-grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+}
+
+.cadastro-card .campo {
+    min-width: 0;
+}
+
+.cadastro-card input[type="text"],
+.cadastro-card input[type="email"],
+.cadastro-card input[type="password"],
+.cadastro-card select {
+    width: 100%;
+    padding: .5rem .6rem;
+    font: inherit;
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+}
+
+.cadastro-card input[aria-invalid="true"],
+.cadastro-card select[aria-invalid="true"] {
+    border-color: var(--erro-borda);
+    background: var(--erro-fundo);
+}
+
+.campo-senha {
+    display: flex;
+    gap: .4rem;
+    align-items: stretch;
+}
+
+.campo-senha input {
+    flex: 1 1 auto;
+}
+
+.alternar-senha,
+.botao-secundario {
+    padding: .45rem .75rem;
+    font: inherit;
+    font-size: .85rem;
+    color: var(--texto);
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.alternar-senha:hover,
+.botao-secundario:hover {
+    filter: none;
+    border-color: var(--primaria);
+}
+
+.ajuda-campo {
+    font-size: .8rem;
+    color: var(--suave);
+}
+
+.erro-titulo {
+    margin: 0 0 .4rem;
+    font-weight: 600;
+}
+
+.erro-campo {
+    font-size: .82rem;
+    color: #9b2525;
+}
+
+@media (prefers-color-scheme: dark) {
+    .erro-campo {
+        color: #f3a6a6;
+    }
+}
+
+.requisitos-senha {
+    margin: .15rem 0 0;
+    padding: .65rem .85rem;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .35rem .85rem;
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    font-size: .83rem;
+}
+
+.requisitos-senha li {
+    color: var(--suave);
+}
+
+.requisitos-senha li::before {
+    content: "○ ";
+    font-weight: 700;
+}
+
+.requisitos-senha li[data-atendido="true"] {
+    color: #17633a;
+    font-weight: 600;
+}
+
+.requisitos-senha li[data-atendido="true"]::before {
+    content: "✓ ";
+}
+
+@media (prefers-color-scheme: dark) {
+    .requisitos-senha li[data-atendido="true"] {
+        color: #75e0a7;
+    }
+}
+
+.cadastro-termo {
+    display: grid;
+    gap: .35rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--borda);
+}
+
+.checkbox-campo {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    font-size: .9rem;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.checkbox-campo input[type="checkbox"] {
+    margin-top: .2rem;
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+}
+
+.cadastro-acoes,
+.cadastro-acoes-sucesso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.link-secundario {
+    color: var(--primaria);
+    font-size: .92rem;
+    text-decoration: none;
+}
+
+.link-secundario:hover {
+    text-decoration: underline;
+}
+
+.sucesso-cadastro {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 8px;
+    background: #e5f5eb;
+    border: 1px solid #75e0a7;
+    color: #0f3f25;
+}
+
+.sucesso-cadastro h2 {
+    margin: 0 0 .35rem;
+}
+
+.sucesso-cadastro p {
+    margin: 0 0 .75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    .sucesso-cadastro {
+        background: #132c1f;
+        border-color: #2f7a53;
+        color: #d1fadf;
+    }
+}
+
+.resumo-envio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: .65rem;
+    margin: 0 0 1rem;
+}
+
+.resumo-envio div {
+    padding: .5rem .65rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+}
+
+.resumo-envio dt {
+    font-size: .78rem;
+    color: var(--suave);
+}
+
+.resumo-envio dd {
+    margin: .15rem 0 0;
+    color: var(--texto);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .cadastro-grade,
+    .requisitos-senha {
+        grid-template-columns: 1fr;
+    }
+}
