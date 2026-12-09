@@ -16,10 +16,13 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 from django.views.generic import RedirectView
 
 urlpatterns = [
+    path("login/", include("admin.login.urls")),
+    path("sair/", LogoutView.as_view(next_page="login"), name="logout"),
     path("admin/", admin.site.urls),
     path("dashboard/", include("dashboard.urls")),
     path("alertas/", include("alertas.urls")),

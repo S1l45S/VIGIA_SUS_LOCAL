@@ -1,12 +1,12 @@
-"""Views do painel de alertas (PB04). Toda rota exige sessão autenticada (RNF003)."""
+"""Views do painel de alertas (PB04); restritas ao perfil Gestor (RNF003)."""
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views import View
 
+from config.permissoes import GestorRequiredMixin
 from dashboard.services import consulta
 
 from .dominio import AlertaNaoEncontrado, ErroDeAlerta
@@ -22,7 +22,7 @@ def _alerta_ou_404(pk) -> Alerta:
         raise Http404(str(exc)) from exc
 
 
-class PainelView(LoginRequiredMixin, View):
+class PainelView(GestorRequiredMixin, View):
     """Painel de alertas (tela T03)."""
 
     http_method_names = ["get"]
@@ -58,7 +58,7 @@ class PainelView(LoginRequiredMixin, View):
         })
 
 
-class DetalheView(LoginRequiredMixin, View):
+class DetalheView(GestorRequiredMixin, View):
     """Detalhe do alerta, com a ficha do cálculo, o histórico e o formulário de situação."""
     http_method_names = ["get"]
 
@@ -78,7 +78,7 @@ class DetalheView(LoginRequiredMixin, View):
         })
 
 
-class AlterarSituacaoView(LoginRequiredMixin, View):
+class AlterarSituacaoView(GestorRequiredMixin, View):
     """Somente POST. Não existe view de edição do histórico nem de exclusão (RN03)."""
 
     http_method_names = ["post"]

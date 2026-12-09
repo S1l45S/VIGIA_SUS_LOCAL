@@ -34,14 +34,16 @@ Legenda (igual à spec de unitários):
 
 | Tela | Rota | Template | Comportamento no cliente |
 |---|---|---|---|
-| Login (provisório) | `/admin/login/` (`LOGIN_URL`) | admin do Django | Formulário do admin; **exige `is_staff`** |
+| Login | `/login/` (`LOGIN_URL`) | `admin/login/templates/login.html` | Formulário próprio; aceita contas sem `is_staff`, sem cadastro público |
 | T02 — Tendências | `/dashboard/` (`/` redireciona para cá) | `dashboard/painel.html` | Chart.js 4.4.7 local + `grafico.js`; dados via `json_script` |
 | T03 — Painel de alertas | `/alertas/` | `alertas/painel.html` | Filtros GET, paginação de 20 |
 | Detalhe do alerta | `/alertas/<pk>/` | `alertas/detalhe.html` | Formulário POST com `versao` oculto (controle de concorrência) |
 | T04 — Status das cargas | `/cargas/` | `ingestao/status_cargas.html` | `<details>` com o motivo da rejeição |
 
-O layout é comum (`dashboard/base.html`): navegação com três links e nome do usuário.
-**Não há link de sair.**
+O layout é comum (`dashboard/base.html`): navegação lateral, nome do usuário e
+ação de sair via POST protegido por CSRF. O link de alertas só aparece para o perfil
+Gestor; o Operador acessa dashboard e status de cargas, e recebe 403 ao abrir alertas
+diretamente.
 
 ## 3. Inventário de pontos de quebra
 
@@ -49,12 +51,12 @@ O layout é comum (`dashboard/base.html`): navegação com três links e nome do
 
 | ID | Ataque | Evidência | Observado | Esperado | Tipo |
 |---|---|---|---|---|---|
-| E2E-AUT-01 | Gestor **sem `is_staff`** faz login pela tela | 📖 `AdminAuthenticationForm.confirm_login_allowed` | **Recusado** com "conta de equipe". Todas as views só exigem autenticação e os testes atuais usam `force_login`, então nenhum teste percebe que um gestor comum não consegue entrar | O gestor entra (tela de login própria, PB06/HU-26) ou a regra "só staff" fica documentada | BUG / DECISÃO |
-| E2E-AUT-02 | Usuário staff faz login a partir de `/alertas/?situacao=todos&municipio=2800308` | 📖 | O admin respeita o `next` | Volta para a mesma URL, **com os filtros** preservados | GUARDA |
-| E2E-AUT-03 | Login sem `next` (acesso direto a `/admin/login/`) | 📖 | Cai no **índice do admin**, não no dashboard (`LOGIN_REDIRECT_URL` não vale para o login do admin) | Gestor chega ao dashboard | BUG |
+| E2E-AUT-01 | Gestor **sem `is_staff`** faz login pela tela | `e2e/test_autenticacao.py::test_gestor_sem_staff_consegue_entrar` | O login próprio autentica contas comuns | Gestor entra e volta à URL solicitada | Implementado; validar E2E |
+| E2E-AUT-02 | Usuário staff faz login a partir de `/alertas/?situacao=todos&municipio=2800308` | 📖 | O login próprio respeita o `next` | Volta para a mesma URL, **com os filtros** preservados | GUARDA |
+| E2E-AUT-03 | Login sem `next` (acesso direto a `/login/`) | `e2e/test_autenticacao.py::test_login_direto_leva_ao_dashboard` | O login próprio usa `LOGIN_REDIRECT_URL` | Gestor chega ao dashboard | Implementado; validar E2E |
 | E2E-AUT-04 | Sessão expira (cookie `sessionid` apagado) com o detalhe do alerta aberto; o gestor envia "Registrar situação" | 📖 `LoginRequiredMixin` usa `get_full_path()` | Vai para `login?next=/alertas/<pk>/situacao/`; depois do login, o navegador faz **GET** nessa rota e recebe **405**. A observação digitada se perde | Depois do login, volta ao **detalhe** do alerta; nada é gravado sem confirmação | BUG |
 | E2E-AUT-05 | Cookie `csrftoken` apagado antes do POST | 📖 | Página 403 padrão do Django, em inglês | 403 com página própria em português e caminho de volta | BUG (baixo) |
-| E2E-AUT-06 | Procurar como sair da aplicação | 📖 | Não existe link de sair; `/admin/logout/` só aceita POST | Existe ação de sair; depois dela, voltar no navegador não mostra dados protegidos | BUG |
+| E2E-AUT-06 | Procurar como sair da aplicação | `e2e/test_autenticacao.py::test_existe_acao_de_sair_e_depois_dela_nada_protegido_aparece` | A ação de sair envia POST protegido por CSRF | Após sair, voltar no navegador não revela dados protegidos | Implementado; validar E2E |
 | E2E-AUT-07 | Usuário desativado no admin enquanto a sessão dele está aberta; ele recarrega o painel | 📖 | O backend trata como anônimo | Redireciona para o login | GUARDA |
 | E2E-AUT-08 | Anônimo acessa cada rota da navegação e `/` | 📖 | 302 para o login | Login, sem nenhum dado da tela no HTML | GUARDA |
 
@@ -195,9 +197,8 @@ e2e/
    login. Os demais criam a sessão com `Client.force_login(usuario)` e copiam o cookie
    `sessionid` para o `BrowserContext` (`context.add_cookies`). Isso economiza segundos
    por teste e isola as falhas de login nos testes de login.
-5. **Usuário staff.** Enquanto valer E2E-AUT-01, o usuário dos testes que passam pela
-   tela de login precisa de `is_staff=True`. Os outros usam um gestor **sem** staff
-   (como em produção, quando houver login próprio), para não mascarar permissões.
+5. **Usuários de teste.** Os testes de login cobrem tanto usuários comuns sem
+   `is_staff` quanto usuários staff; os demais podem autenticar com a sessão de teste.
 6. **Python 3.14.** Confirmar se `playwright` e `greenlet` têm wheel para 3.14 antes de
    fixar a versão (❓). Se não tiverem, o job E2E roda em 3.13 até sair o wheel.
 7. **Esperas.** Nada de `wait_for_timeout`. Para o gráfico, espere
@@ -258,7 +259,7 @@ e2e:
 | Fase | Itens | Por quê |
 |---|---|---|
 | 0 — Base | Seção 4 inteira, fixtures automáticas, page objects | Sem isso, cada teste reinventa a espera e a sessão |
-| 1 — Barreiras de acesso | E2E-AUT-01 a 08 | Hoje um gestor comum não entra e não sai; nenhum teste atual percebe |
+| 1 — Barreiras de acesso | E2E-AUT-01 a 08 | Login próprio, logout, redirecionamentos e controle de acesso |
 | 2 — Integridade da ação | E2E-ALE-01 a 06, E2E-ALE-09, jornada 3.6 | A alteração de situação é a única escrita da interface; concorrência e duplo clique só aparecem no navegador |
 | 3 — Gráfico e dados exibidos | E2E-DSH-01 a 05, 08, 09, 14, 15 | O gráfico é JS e não tem nenhum teste hoje |
 | 4 — Transversais | E2E-UX, E2E-A11Y, E2E-ROB | Celular, teclado e leitor de tela |

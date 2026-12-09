@@ -203,7 +203,7 @@ Legenda do resultado esperado do teste:
 | T04-06 | `motivo_rejeicao` com `<script>` e `origem` com `"><img onerror>` | 📖 | autoescape | Escapado no HTML | GUARDA |
 | T04-07 | `status` fora das opções | 📖 | o rótulo cai no valor bruto | Exibe sem 500 | GUARDA |
 | T04-08 | `HEAD`, `PUT`, `DELETE` e `OPTIONS` na rota | 📖 | `require_GET` | 405 em todos, menos `HEAD` | GUARDA |
-| T04-09 | Usuário autenticado sem `is_staff` | 📖 | acessa | Definir o perfil exigido (o `LOGIN_URL` atual é o do admin) | DECISÃO |
+| T04-09 | Usuário autenticado sem `is_staff` | 📖 | Acessa pela autenticação própria | Login não exige `is_staff`; Gestor acessa alertas, Operador só dashboard e status de cargas | GUARDA |
 
 ### 3.8 `alertas`
 

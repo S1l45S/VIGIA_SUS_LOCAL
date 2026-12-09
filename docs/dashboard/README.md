@@ -10,12 +10,15 @@ cp .env.example .env
 docker compose up --build            # sobe MongoDB (replica set) e a aplicação
 docker compose exec app python manage.py popular_catalogos
 docker compose exec app python manage.py importar_dados --arquivo data/datasus/dengue_aracaju.csv
-docker compose exec app python manage.py createsuperuser   # usuário de teste local
+make demo-user                       # cria os usuários de demonstração
 ```
 
-Abra <http://localhost:8000/dashboard/> e entre com o usuário criado. O login é
-provisório (admin, exige `is_staff`) até a tela de login do PB06/HU-26 existir;
-a rota definitiva é configurada por `DJANGO_LOGIN_URL`.
+Abra <http://localhost:8000/dashboard/>. O login próprio fica em
+<http://localhost:8000/login/> e aceita usuários sem `is_staff`. O `make demo-user`
+cria os perfis Gestor de saúde (`gestor` / `admin123`) e Operador
+(`operador` / `operador123`). O operador acessa apenas dashboard e status de cargas;
+alertas são exclusivos do gestor, e a ingestão é feita pela CLI. Não há cadastro
+público; em produção, crie usuários por um processo administrativo seguro.
 
 ## Decisões
 
@@ -56,7 +59,7 @@ MongoDB usado: 8.3 em replica set (o `compose.yaml` usa 7.0).
 
 ## Limitações conhecidas
 
-- Login provisório via admin (depende do PB06).
+- Contas são provisionadas fora da interface; não há cadastro público.
 - Seleção de período por datas (campos `date`), não por lista de anos como no
   protótipo T01.
 - Não há exportação nem ajuste de limiar na interface (fora do escopo, RN02).

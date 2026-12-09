@@ -13,7 +13,7 @@
 
 <body>
     <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
-    <div class="app-shell">
+    <div class="app-shell{% if not user.is_authenticated %} sem-sessao{% endif %}">
         <aside class="barra-lateral" aria-label="Navegação do sistema">
             <a class="marca" href="{% url 'dashboard:painel' %}" aria-label="VigiaSUS Local, página inicial">
                 <span class="marca-simbolo" aria-hidden="true">V</span>
@@ -25,9 +25,11 @@
                 <a href="{% url 'dashboard:painel' %}"{% if request.resolver_match.namespace == "dashboard" %} class="ativo" aria-current="page"{% endif %}>
                     <span class="nav-icone" aria-hidden="true">↗</span>Tendências
                 </a>
-                <a href="{% url 'alertas:painel' %}"{% if request.resolver_match.namespace == "alertas" %} class="ativo" aria-current="page"{% endif %}>
-                    <span class="nav-icone" aria-hidden="true">!</span>Alertas e surtos
-                </a>
+                {% if pode_acessar_alertas %}
+                    <a href="{% url 'alertas:painel' %}"{% if request.resolver_match.namespace == "alertas" %} class="ativo" aria-current="page"{% endif %}>
+                        <span class="nav-icone" aria-hidden="true">!</span>Alertas e surtos
+                    </a>
+                {% endif %}
                 <a href="{% url 'ingestao:status_cargas' %}"{% if request.resolver_match.namespace == "ingestao" %} class="ativo" aria-current="page"{% endif %}>
                     <span class="nav-icone" aria-hidden="true">↓</span>Status de cargas
                 </a>
@@ -39,9 +41,15 @@
         </aside>
         <div class="area-principal">
             <header class="topo">
-                <span class="topo-contexto">Painel de vigilância epidemiológica</span>
+                <span class="topo-contexto">{% if user.is_authenticated %}Painel de vigilância epidemiológica{% else %}Acesso ao sistema{% endif %}</span>
                 {% if user.is_authenticated %}
-                <span class="topo-usuario"><span class="avatar-usuario" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>{{ user.get_username }}</span>
+                <div class="topo-acoes">
+                    <span class="topo-usuario"><span class="avatar-usuario" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>{{ user.get_username }}</span>
+                    <form method="post" action="{% url 'logout' %}" class="form-sair">
+                        {% csrf_token %}
+                        <button class="botao-sair" type="submit" aria-label="Sair da conta de {{ user.get_username }}">Sair</button>
+                    </form>
+                </div>
                 {% endif %}
             </header>
             <main class="conteudo" id="conteudo-principal">

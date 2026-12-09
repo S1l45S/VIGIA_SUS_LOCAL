@@ -47,13 +47,14 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "admin" / "login" / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "config.context_processors.acessos",
             ],
         },
     },
@@ -111,11 +112,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "admin" / "login"]
 
 # Autenticação
-# Provisório até a tela de login do PB06 (HU-26): usa o login do admin
-# (usuário com is_staff).
-LOGIN_URL = os.getenv("DJANGO_LOGIN_URL", "/admin/login/")
+# A tela de login própria aceita usuários autenticados sem exigir is_staff.
+LOGIN_URL = os.getenv("DJANGO_LOGIN_URL", "/login/")
 LOGIN_REDIRECT_URL = "dashboard:painel"
 
 # Alertas (PB04): emitir alerta só para anomalias das N semanas mais recentes de cada

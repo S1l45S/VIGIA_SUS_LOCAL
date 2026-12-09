@@ -66,34 +66,6 @@
 .selo.substituido { background: #6042a6; }
 
 .ficha, .historico { width: 100%; border-collapse: collapse; }
-.ficha { margin: 1rem 0; overflow: hidden; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; }
-.ficha th, .ficha td, .historico th, .historico td { padding: .7rem .8rem; text-align: left; border-bottom: 1px solid var(--borda); vertical-align: top; overflow-wrap: anywhere; }
-.ficha th { width: 34%; color: var(--suave); background: #f7f9fc; font-size: .83rem; font-weight: 650; }
-.ficha tr:last-child th, .ficha tr:last-child td, .historico tr:last-child td { border-bottom: 0; }
-.historico { min-width: 660px; }
-.historico th { color: #4c5a70; background: #f5f8fc; font-size: .76rem; }
-.form-situacao {
-    display: grid;
-    max-width: 560px;
-    gap: .85rem;
-    margin: .75rem 0 1.5rem;
-    padding: 1rem;
-    background: var(--superficie);
-    border: 1px solid var(--borda);
-    border-radius: 10px;
-    box-shadow: var(--sombra);
-}
-.form-situacao textarea { font: inherit; }
-
-@media (max-width: 560px) {
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-    .kpis li { padding: .75rem; }
-    .kpis strong { font-size: 1.4rem; }
-    .alerta-card { padding: .8rem; }
-    .ficha th { width: 40%; }
-    .ficha th, .ficha td { padding: .55rem; }
-}
-
-@media (max-width: 360px) {
-    .kpis { grid-template-columns: minmax(0, 1fr); }
-}
+.ficha th, .ficha td, .historico th, .historico td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--borda); }
+.form-situacao { display: grid; gap: .75rem; max-width: 480px; }
+.form-situacao textarea { font: inherit; padding: .45rem .5rem; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }

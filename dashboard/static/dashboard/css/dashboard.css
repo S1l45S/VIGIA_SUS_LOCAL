@@ -54,6 +54,8 @@ a:hover { color: #073965; }
     grid-template-columns: 248px minmax(0, 1fr);
     min-height: 100vh;
 }
+.app-shell.sem-sessao { display: block; }
+.sem-sessao .barra-lateral { display: none; }
 
 .barra-lateral {
     position: sticky;
@@ -151,6 +153,7 @@ a:hover { color: #073965; }
     backdrop-filter: blur(12px);
 }
 .topo-contexto { color: var(--suave); font-size: .86rem; }
+.topo-acoes { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .topo-usuario {
     display: inline-flex;
     align-items: center;
@@ -171,6 +174,17 @@ a:hover { color: #073965; }
     background: var(--primaria-clara);
     border-radius: 50%;
 }
+.form-sair { margin: 0; }
+.topo-acoes .topo-usuario { max-width: 24rem; }
+.botao-sair {
+    min-height: 36px;
+    padding: .4rem .7rem;
+    color: var(--primaria);
+    background: transparent;
+    border-color: var(--borda);
+    font-size: .82rem;
+}
+.botao-sair:hover { color: #073965; background: var(--primaria-clara); border-color: #c9d9f0; }
 
 .conteudo {
     width: min(100%, 1500px);
@@ -356,9 +370,11 @@ tr.anomalia { background: var(--erro-fundo); font-weight: 600; }
 
 @media (max-width: 560px) {
     .topo { align-items: flex-start; }
-    .topo-contexto { max-width: 58%; font-size: .78rem; }
+    .topo-contexto { max-width: 35%; font-size: .78rem; }
+    .topo-acoes { gap: .4rem; }
     .topo-usuario { max-width: 42%; font-size: .78rem; }
     .avatar-usuario { width: 1.75rem; height: 1.75rem; }
+    .botao-sair { min-height: 34px; padding: .35rem .5rem; }
     .conteudo { padding-top: 1.15rem; }
     .cabecalho-pagina, .painel-carga-cabecalho { flex-direction: column; }
     .somente-leitura { align-self: flex-start; }
