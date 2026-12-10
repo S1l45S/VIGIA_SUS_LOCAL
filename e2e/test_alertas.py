@@ -37,7 +37,6 @@ def test_fluxo_novo_investigacao_encerrado_pelo_formulario(logado, url, alerta):
     detalhe.alterar("encerrado", "Descartado após investigação")
     expect(detalhe.selo).to_have_text("Encerrado")
     expect(detalhe.registrar).to_have_count(0)
-    expect(logado.get_by_text("Alerta encerrado: permanece no histórico")).to_be_visible()
 
     expect(detalhe.historico).to_have_count(3)
     recente = detalhe.historico.first

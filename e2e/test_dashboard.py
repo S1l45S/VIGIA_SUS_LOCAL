@@ -85,14 +85,6 @@ def test_chart_js_que_quebra_no_construtor_mostra_aviso(logado, url, duas_series
     _sem_grafico_mas_com_tabela(painel)
     assert vigia.erros == []
 
-
-@pytest.mark.xfail(
-    raises=AssertionError,
-    reason=(
-        "E2E-DSH-16: '.grafico canvas { display: block }' anula o atributo hidden; "
-        "com o gráfico quebrado fica um quadro vazio de 500 px anunciado como imagem"
-    ),
-)
 def test_canvas_some_quando_o_grafico_falha(logado, url, duas_series):
     logado.route("**/chart.umd.js", lambda rota: rota.abort())
 
